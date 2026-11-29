@@ -9,7 +9,8 @@ import { descriptionArticle, nomArticle, traduireGroupes } from "./i18n/catalogu
 import { nomDuRayon, nomDuSousRayon } from "./i18n/rayons";
 import { classer, ficheDe, motsDeRecherche, type Fiche } from "./recherche";
 import { PHOTOS_POUR_UNE_RANGEE, photosDAbord, sousRayonDe } from "./sous-rayons";
-import { reperesPour, type Repere } from "./vue-gerant";
+import { reperesPour, vueDuGerant, type Repere } from "./vue-gerant";
+import { DOSSIER_PHOTOS_FRAIS } from "./credits-photos";
 
 // Ce qu'une page PUBLIQUE lit d'un produit. Jamais le prix d'achat,
 // la boutique ni le lien Wolt : ils sont à toi seul.
@@ -36,9 +37,10 @@ export type ProduitPublic = Omit<Brut, "options" | "badge" | "prixBarre"> & {
   /** Le sous-rayon de l'article dans son rayon (« eaux », « colas »… ou « autres ») : lib/sous-rayons.ts. */
   sousRayon: string;
   /**
-   * La photo de Wolt d'un article qui n'a pas encore la sienne (lib/vue-gerant.ts) : pour le gérant connecté,
-   * avec son étiquette ; pour tout le monde si le réglage « Photos de Wolt pour tout le monde » est coché.
-   * Sinon `null` : un visiteur ne reçoit même pas son adresse.
+   * La photo de Wolt d'un article qui n'a pas la sienne, ou qui n'a qu'une photo libre du site (lib/vue-gerant.ts) :
+   * pour le gérant connecté, avec son raccourci ; pour tout le monde si le réglage « Photos de Wolt pour tout le
+   * monde » est coché. Sinon `null` : un visiteur ne reçoit même pas son adresse.
+   * Quand elle remplace une photo libre, `photoUrl` arrive VIDE : la page ne montre qu'une photo par article.
    */
   repere: Repere | null;
 };
@@ -59,18 +61,30 @@ function versPublic(p: Brut, langue: Langue = "fr", repere: Repere | null = null
     prixBarre: p.prixBarre != null && p.prixBarre > p.prix ? p.prixBarre : null,
     // D'après le nom FRANÇAIS (celui de la base), avant sa traduction.
     sousRayon: sousRayonDe(p.categorie.slug, p.nom),
+    // La photo de Wolt a pris la place de la photo libre du site : la page ne reçoit que celle de Wolt.
+    photoUrl: repere?.remplace ? "" : p.photoUrl,
     repere,
   };
 }
 
 /**
- * Une liste de produits telle que la page la reçoit. Les articles sans photo portent en plus celle de Wolt
- * (`repere`) pour qui a le droit de la voir — le gérant connecté, ou tout le monde si le réglage est coché
- * (lib/vue-gerant.ts) ; sinon rien.
+ * Une liste de produits telle que la page la reçoit. Les articles sans photo (ou qui n'ont qu'une photo libre du
+ * site) portent celle de Wolt (`repere`) pour qui a le droit de la voir — le gérant connecté, ou tout le monde si
+ * le réglage est coché (lib/vue-gerant.ts) ; sinon rien.
  */
 async function versPublics(liste: Brut[], langue: Langue): Promise<ProduitPublic[]> {
   const reperes = await reperesPour(liste);
   return liste.map((p) => versPublic(p, langue, reperes.get(p.id) ?? null));
+}
+
+/**
+ * Pour le PANIER, qui ne montre jamais une photo de Wolt : la photo du site telle que ce visiteur la voit. Une
+ * photo libre que celle de Wolt remplace sur les cartes n'y est plus non plus (sinon l'article aurait une image
+ * sur sa carte et une autre dans le panier). `nom` : le nom FRANÇAIS de la base, avant traduction.
+ */
+async function sansPhotosRemplacees<T extends { id: string; nom: string; photoUrl: string }>(liste: T[]): Promise<T[]> {
+  const reperes = await reperesPour(liste);
+  return liste.map((p) => (reperes.get(p.id)?.remplace ? { ...p, photoUrl: "" } : p));
 }
 
 // En ligne, avec un prix (0 = « à définir »), dans une catégorie visible.
@@ -101,11 +115,16 @@ export async function produitsDeLaCategorie(slug: string, langue: Langue = "fr")
  */
 export async function vitrine(parCategorie = 10, langue: Langue = "fr") {
   const categories = await categoriesVisibles();
+  // Là où les photos de Wolt se montrent, une photo libre du site ne se voit pas : seules comptent, pour former
+  // une rangée « avec photo », celles que le gérant a posées lui-même (sinon la Crèmerie n'aurait montré que ses
+  // quatre boîtes d'œufs).
+  const vue = await vueDuGerant();
+  const aSaPhoto: Prisma.ProduitWhereInput = vue.photosDeWolt ? { photoUrl: { not: "" }, NOT: { photoUrl: { startsWith: `${DOSSIER_PHOTOS_FRAIS}/` } } } : { photoUrl: { not: "" } };
   return Promise.all(
     categories.map(async (c) => {
       const lire = (where: Prisma.ProduitWhereInput) =>
         prisma.produit.findMany({ where: { ...VISIBLE, categorieId: c.id, ...where }, orderBy: ORDRE, take: parCategorie, select: PRODUIT_PUBLIC });
-      const avecPhoto = await lire({ photoUrl: { not: "" } });
+      const avecPhoto = await lire(aSaPhoto);
       const produits = avecPhoto.length >= PHOTOS_POUR_UNE_RANGEE ? avecPhoto : await lire({});
       return { categorie: c, produits: await versPublics(produits, langue), total: c._count.produits };
     }),
@@ -194,7 +213,7 @@ export async function etatDuPanier(ids: string[], langue: Langue = "fr") {
     where: { id: { in: uniques }, ...VISIBLE, epuise: false },
     select: { id: true, nom: true, prix: true, photoUrl: true, options: true },
   });
-  return liste.map((p) => ({ ...p, nom: nomArticle(p.nom, langue), options: traduireGroupes(lireGroupes(p.options), langue) }));
+  return (await sansPhotosRemplacees(liste)).map((p) => ({ ...p, nom: nomArticle(p.nom, langue), options: traduireGroupes(lireGroupes(p.options), langue) }));
 }
 
 /** Des produits précis, encore en ligne (pour « mes articles préférés »), dans l'ordre demandé. */
@@ -212,5 +231,5 @@ export async function produitsPourLePanier(ids: string[], langue: Langue = "fr")
     where: { id: { in: ids.slice(0, 100) }, ...VISIBLE, epuise: false },
     select: { id: true, nom: true, prix: true, photoUrl: true, options: true, categorie: { select: { emoji: true } } },
   });
-  return liste.map((p) => ({ ...p, nom: nomArticle(p.nom, langue), options: traduireGroupes(lireGroupes(p.options), langue) }));
+  return (await sansPhotosRemplacees(liste)).map((p) => ({ ...p, nom: nomArticle(p.nom, langue), options: traduireGroupes(lireGroupes(p.options), langue) }));
 }

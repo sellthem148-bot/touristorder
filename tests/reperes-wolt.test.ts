@@ -4,6 +4,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DOSSIER_DES_REPERES, NOMBRE_DE_PHOTOS_REPERE, PHOTOS_REPERE, estPhotoRepere, photoRepere } from "@/lib/reperes-wolt";
 import { repereWolt } from "@/lib/repere-wolt";
+import { estPhotoLibre } from "@/lib/credits-photos";
+import { PHOTOS_FRAIS } from "../prisma/photos-frais";
 import { estUneRetouche, nomDeFichier, ressemblance } from "./outils/poser-photos-retouchees";
 import { LOTS_WOLT } from "../prisma/remplissage";
 import { RELEVE_DU_12_NOVEMBRE, RELEVE_DU_POISSON_SURGELE, REMPLACEMENTS_DU_12_NOVEMBRE } from "../prisma/releve-wolt-1112";
@@ -106,6 +108,39 @@ describe("photos repère", () => {
     expect(NOMBRE_DE_PHOTOS_REPERE).toBe(new Set(PHOTOS_REPERE.map((p) => p.fichier)).size);
   });
 
+  it("la photo de Wolt prend la place de la photo LIBRE du site — jamais d'une photo que le gérant a posée lui-même", () => {
+    // 29 novembre 2026 : « 42 photos libres. mets-moi celle de Wolt » (38 fruits et légumes, 4 boîtes d'œufs ;
+    // plusieurs partageaient la même image : trois tomates, trois concombres, les quatre boîtes d'œufs).
+    expect(estPhotoLibre("/produits/frais/bananes.jpg")).toBe(true);
+    for (const autre of ["", "/uploads/abc.jpg", "https://exemple.blob.vercel-storage.com/produits/abc.jpg", "/produits/frais", "/admin/repere/bananes-1-kg.jpg", "/public/produits/frais/x.jpg"]) expect(estPhotoLibre(autre), autre).toBe(false);
+    const lire = (f: string) => readFileSync(f, "utf8");
+    const vue = lire("lib/vue-gerant.ts");
+    const reperes = vue.slice(vue.indexOf("export async function reperesPour"));
+    // Candidats : sans photo, ou avec une photo libre. La question « qui regarde ? » reste posée avant tout le reste :
+    // réglage décoché, un visiteur ne reçoit rien et l'article garde sa photo libre.
+    expect(reperes).toContain("const sansPhoto = produits.filter((p) => !p.photoUrl || estPhotoLibre(p.photoUrl));");
+    expect(reperes.indexOf("if (!vue.photosDeWolt) return reperes;")).toBeLessThan(reperes.indexOf("photoRepere("));
+    // La page ne reçoit qu'UNE photo par article : celle du site arrive vide quand celle de Wolt la remplace.
+    const catalogue = lire("lib/catalogue.ts");
+    expect(catalogue).toContain('photoUrl: repere?.remplace ? "" : p.photoUrl,');
+    // Le panier ne montre jamais une photo de Wolt — et plus la photo libre qu'elle remplace sur les cartes.
+    expect(catalogue).toContain('return liste.map((p) => (reperes.get(p.id)?.remplace ? { ...p, photoUrl: "" } : p));');
+    expect(catalogue.match(/await sansPhotosRemplacees\(liste\)/g)).toHaveLength(2); // l'état du panier, et « commander à nouveau »
+    expect(lire("app/(boutique)/panier/PageDuPanier.tsx")).not.toMatch(/repere\b|admin\/repere/);
+    // Sur l'accueil, une rangée « avec photo » ne se forme plus avec les photos libres quand celles de Wolt se montrent.
+    expect(catalogue).toContain("vue.photosDeWolt ? { photoUrl: { not: \"\" }, NOT: { photoUrl: { startsWith: `${DOSSIER_PHOTOS_FRAIS}/` } } } : { photoUrl: { not: \"\" } }");
+    // Rien n'est effacé : les photos libres restent enregistrées (elles reviennent si le réglage est décoché), et
+    // aucune opération de mise en ligne ne vide la photo d'un article.
+    expect(lire("prisma/remplissage.ts")).not.toMatch(/photoUrl: ""\s*}\s*}\)/);
+    // Chacun des articles à photo libre qui a une photo de Wolt la montre désormais : il y en a 49 dans les listes
+    // (42 en vente — 38 fruits et légumes, 4 boîtes d'œufs —, les autres sont masqués).
+    const avecLesDeux = Object.keys(PHOTOS_FRAIS).filter((nom) => photoRepere(nom, null) != null);
+    expect(avecLesDeux).toHaveLength(49);
+    expect(avecLesDeux.filter((nom) => /^Œufs/.test(nom))).toHaveLength(4);
+    // Le raccourci du gérant mène à la ligne de l'article, qui est dans « Avec photo » quand il a une photo libre.
+    expect(lire("components/admin/ApercuGerant.tsx")).toContain('href={`/admin/produits/photos${repere.remplace ? "?vue=avec-photo" : ""}#p-${id}`}');
+  });
+
   it("sur le site, la photo de Wolt n'arrive sur une page de la boutique que par lib/vue-gerant.ts : au gérant connecté, ou à tous s'il a coché le réglage", () => {
     // 17 novembre 2026, deux décisions du gérant : « grâce à ces images de Wolt je peux chercher les images qui
     // correspondent à chaque produit — alors mets-moi les images » (il les voit connecté à son espace), puis « le
@@ -127,7 +162,7 @@ describe("photos repère", () => {
     expect(garde).toBeGreaterThan(-1);
     expect(garde).toBeLessThan(reperes.indexOf("prisma.produit.findMany"));
     expect(garde).toBeLessThan(reperes.indexOf("photoRepere("));
-    expect(reperes).toContain("reperes.set(p.id, { photo, etiquette: vue.etiquettes });");
+    expect(reperes).toContain("reperes.set(p.id, { photo, etiquette: vue.etiquettes, remplace: estPhotoLibre(p.photoUrl) });");
     // Le catalogue ne connaît que cette porte : sans elle `repere` vaut null, et le nom sur Wolt reste hors de ce qu'une page reçoit.
     const catalogue = lire("lib/catalogue.ts");
     expect(catalogue).toContain("const reperes = await reperesPour(liste);");
@@ -144,7 +179,7 @@ describe("photos repère", () => {
     expect(rendu).not.toMatch(/Wolt<|>\s*Wolt|Photo de Wolt/); // (les commentaires, eux, expliquent d'où vient la photo)
     expect(rendu.slice(0, rendu.indexOf("export function ApercuSurFiche"))).not.toContain("repere.etiquette");
     expect(apercu.match(/\{repere\.etiquette && \(/g)).toHaveLength(1);
-    for (const reserve of ["href={`/admin/produits/photos#p-${id}`}", "Changer la photo"]) {
+    for (const reserve of ["href={`/admin/produits/photos${repere.remplace ? \"?vue=avec-photo\" : \"\"}#p-${id}`}", "Changer la photo"]) {
       expect(rendu.indexOf(reserve), reserve).toBeGreaterThan(-1);
       const avant = rendu.slice(0, rendu.indexOf(reserve));
       expect(avant.lastIndexOf("{repere.etiquette && ("), reserve).toBeGreaterThan(avant.lastIndexOf("export function"));

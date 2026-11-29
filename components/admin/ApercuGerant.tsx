@@ -29,7 +29,7 @@ export function ApercuSurFiche({ repere, id, nom }: { repere: Repere; id: string
       {repere.etiquette && (
         <p dir="ltr" lang="fr" data-etiquette-gerant className="flex justify-end bg-encre px-4 py-1.5 text-xs text-white">
           {/* Un lien ordinaire (pas `Link`) : la page s'ouvre sur la ligne de l'article, prête à recevoir l'image. */}
-          <a href={`/admin/produits/photos#p-${id}`} className="font-semibold underline decoration-white/50 underline-offset-2 hover:decoration-white">
+          <a href={`/admin/produits/photos${repere.remplace ? "?vue=avec-photo" : ""}#p-${id}`} className="font-semibold underline decoration-white/50 underline-offset-2 hover:decoration-white">
             Changer la photo
           </a>
         </p>

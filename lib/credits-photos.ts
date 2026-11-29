@@ -18,6 +18,15 @@ export type CreditPhoto = {
 
 export const DOSSIER_PHOTOS_FRAIS = "/produits/frais";
 
+/**
+ * Une photo LIBRE du site : posée par le code sur un produit frais sans marque (prisma/photos-frais.ts) — jamais
+ * une photo que le gérant a mise lui-même dans « Photos rapides » (elle est rangée ailleurs).
+ * Depuis le 29 novembre 2026 (« 42 photos libres. mets-moi celle de Wolt »), là où les photos de Wolt se montrent,
+ * celle de l'article prend la place de cette photo-là (lib/vue-gerant.ts) ; la photo libre reste enregistrée, et
+ * revient d'elle-même si le gérant décoche « Photos de Wolt pour tout le monde ».
+ */
+export const estPhotoLibre = (photoUrl: string): boolean => photoUrl.startsWith(`${DOSSIER_PHOTOS_FRAIS}/`);
+
 /** Les licences acceptées : domaine public, CC0, CC BY et CC BY-SA (attribution sur /credits). Jamais la GFDL seule. */
 export const LICENCES_ACCEPTEES = /^(CC0|Domaine public|CC BY(-SA)? \d\.\d)$/;
 

@@ -3,13 +3,16 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { estAdmin } from "./admin";
 import { prisma } from "./prisma";
+import { estPhotoLibre } from "./credits-photos";
 import { photoRepere } from "./reperes-wolt";
 
 // Les photos de Wolt sur les pages de la boutique : qui les voit, et comment.
 //
 // Ce sont les photos repère du gérant (tirées de ses captures de Wolt). Sur une carte ou une fiche, elles
-// prennent la place de l'icône du rayon quand l'article n'a pas encore sa photo. Deux décisions du gérant, le
-// 17 novembre 2026 :
+// prennent la place de l'icône du rayon quand l'article n'a pas encore sa photo — et, depuis le 29 novembre 2026
+// (« 42 photos libres. mets-moi celle de Wolt »), la place de la photo LIBRE du site (fruits, légumes, œufs :
+// public/produits/frais), dont plusieurs articles partageaient la même image. Une photo que le gérant a posée
+// lui-même dans « Photos rapides » passe toujours avant. Deux décisions du gérant, le 17 novembre 2026 :
 // 1. « Grâce à ces images de Wolt je peux chercher les images qui correspondent à chaque produit — alors
 //    mets-moi les images » : connecté à son espace, il les voit sur son site, avec son raccourci « Changer la
 //    photo » sur la fiche d'un article. (L'étiquette « Wolt » qu'il voyait sur chaque photo a été retirée à sa
@@ -50,7 +53,7 @@ export type VueDuSite = {
   gerant: boolean;
   /** Le réglage « Photos de Wolt pour tout le monde » est coché. */
   pourTous: boolean;
-  /** Ce visiteur voit la photo de Wolt sur les articles sans photo. */
+  /** Ce visiteur voit la photo de Wolt sur les articles sans photo (ou qui n'ont qu'une photo libre du site). */
   photosDeWolt: boolean;
   /** Avec les repères du gérant : « Changer la photo » sur la fiche d'un article (jamais pour un client). */
   etiquettes: boolean;
@@ -64,19 +67,24 @@ export const vueDuGerant = cache(async (): Promise<VueDuSite> => {
   return { gerant: true, pourTous, photosDeWolt: pourTous || !commeUnClient, etiquettes: !commeUnClient };
 });
 
-/** La photo de Wolt d'un article, telle qu'une page la reçoit. */
-export type Repere = { photo: string; etiquette: boolean };
+/**
+ * La photo de Wolt d'un article, telle qu'une page la reçoit. `remplace` : elle prend la place d'une photo libre
+ * du site (l'article en a une, que ce visiteur ne voit pas) — le raccourci du gérant mène alors aux articles
+ * « avec photo » de « Photos rapides ».
+ */
+export type Repere = { photo: string; etiquette: boolean; remplace: boolean };
 
 /**
- * La photo de Wolt de chaque article de la liste qui n'a pas encore de photo sur le site (id → photo), pour
- * qui a le droit de la voir : le gérant connecté, ou tout le monde si le réglage est coché. Sinon rien, et la
- * base n'est même pas relue.
+ * La photo de Wolt de chaque article de la liste qui n'a pas de photo sur le site, ou qui n'a qu'une photo LIBRE
+ * du site (id → photo), pour qui a le droit de la voir : le gérant connecté, ou tout le monde si le réglage est
+ * coché. Sinon rien, et la base n'est même pas relue : l'article garde sa photo libre. Une photo que le gérant a
+ * posée lui-même n'est jamais remplacée.
  * `nom` est le nom FRANÇAIS de la base ; le nom exact sur Wolt, relu ici, retrouve un article renommé — il ne
  * quitte pas cette fonction.
  */
 export async function reperesPour(produits: { id: string; nom: string; photoUrl: string }[]): Promise<Map<string, Repere>> {
   const reperes = new Map<string, Repere>();
-  const sansPhoto = produits.filter((p) => !p.photoUrl);
+  const sansPhoto = produits.filter((p) => !p.photoUrl || estPhotoLibre(p.photoUrl));
   if (sansPhoto.length === 0) return reperes;
   const vue = await vueDuGerant();
   if (!vue.photosDeWolt) return reperes;
@@ -84,7 +92,7 @@ export async function reperesPour(produits: { id: string; nom: string; photoUrl:
   const nomWolt = new Map(releves.map((r) => [r.id, r.nomWolt]));
   for (const p of sansPhoto) {
     const photo = photoRepere(p.nom, nomWolt.get(p.id));
-    if (photo) reperes.set(p.id, { photo, etiquette: vue.etiquettes });
+    if (photo) reperes.set(p.id, { photo, etiquette: vue.etiquettes, remplace: estPhotoLibre(p.photoUrl) });
   }
   return reperes;
 }

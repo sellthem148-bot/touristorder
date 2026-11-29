@@ -6,6 +6,9 @@
 //   visiteur voit la photo ; « Changer la photo », sur la fiche, reste au gérant.
 // L'étiquette « Wolt » que le gérant voyait sur chaque photo n'existe plus (sa demande du 24 novembre 2026) :
 // le mot n'apparaît sur aucune carte ni aucune fiche, pour personne.
+// Depuis le 29 novembre 2026 (« 42 photos libres. mets moi celle de wolt »), la photo de Wolt passe aussi devant
+// la photo LIBRE du site (fruits, légumes, œufs) partout où elle se montre — sauf au panier, qui n'en montre
+// aucune ; là où elle ne se montre pas, la photo libre revient d'elle-même.
 // À lancer sur le catalogue ENTIER (« npx tsx tests/outils/base-complete.ts »).
 // Ce parcours COCHE et DÉCOCHE le réglage, puis le remet comme il l'a trouvé : base LOCALE seulement.
 // Sur le vrai site : SANS_GERANT=1 — il ne modifie rien et ne se connecte pas ; seule la partie « client » est
@@ -39,6 +42,7 @@ const compter = (p) => p.evaluate(() => ({
   wolt: document.querySelectorAll("main article [data-repere=carte]").length,
   etiquettes: document.querySelectorAll("main article [data-etiquette-gerant]").length,
   icones: document.querySelectorAll("main article [data-sans-photo]").length,
+  libres: document.querySelectorAll("main article img[src*='/produits/frais/']").length,
   cartes: document.querySelectorAll("main article").length,
   bandeau: document.querySelector("[data-vue-gerant]")?.getAttribute("data-vue-gerant") ?? null,
   pourTous: document.querySelector("[data-vue-gerant]")?.getAttribute("data-pour-tous") ?? null,
@@ -119,6 +123,16 @@ const commeUnClient = async (pourTous) => {
     await p.goto(BASE + "/he/categorie/boissons", { waitUntil: "networkidle" });
     const hebreu = await compter(p);
     verifier(hebreu.wolt >= 20 && hebreu.etiquettes === 0 && !(await deborde(p)), `client · ${etat} · page en hébreu : ${hebreu.wolt} photos, la page tient dans l'écran`);
+    // La photo de Wolt prend aussi la place de la photo LIBRE du site (29 novembre 2026) — sauf au panier.
+    await p.goto(BASE + "/categorie/fruits-legumes", { waitUntil: "networkidle" });
+    const frais = await compter(p);
+    verifier(frais.wolt >= 10 && frais.libres === 0 && frais.icones === 0, `client · ${etat} · Fruits & légumes : ${frais.wolt} cartes avec la photo de Wolt, plus aucune photo libre`);
+    await p.locator("main article:has([data-repere=carte])").first().getByRole("button", { name: /^Ajouter/ }).click();
+    await p.locator("main article").first().getByRole("button", { name: /^Retirer/ }).waitFor();
+    await p.goto(BASE + "/panier", { waitUntil: "networkidle" });
+    await p.locator("main li").first().waitFor();
+    const vignettes = await p.locator("main img").evaluateAll((images) => images.map((i) => i.getAttribute("src") ?? ""));
+    verifier(vignettes.every((src) => !/admin\/repere|produits\/frais/.test(src)), `client · ${etat} · panier : ni photo de Wolt, ni la photo libre qu'elle remplace`);
     const photo = await fetch(BASE + "/admin/repere/lait-tnuva-3-1-l.jpg", { redirect: "manual" });
     verifier(photo.status === 200 && photo.headers.get("content-type") === "image/jpeg" && /noindex/.test(photo.headers.get("x-robots-tag") ?? "") && /max-age=600/.test(photo.headers.get("cache-control") ?? ""), `client · ${etat} · une photo est servie sans connexion, dix minutes au plus, fermée aux moteurs de recherche`);
     const robots = await (await fetch(BASE + "/robots.txt")).text();
@@ -133,6 +147,9 @@ const commeUnClient = async (pourTous) => {
     await p.locator("main article:has([data-sans-photo]) h3 button").first().click();
     await p.locator("dialog[open]").waitFor();
     verifier((await p.locator("dialog[open] [data-repere]").count()) === 0 && (await p.locator("dialog[open] img").count()) === 0, `client · ${etat} · fiche d'un article sans photo : pas de photo de Wolt, pas de lien vers l'espace du gérant`);
+    await p.goto(BASE + "/categorie/fruits-legumes", { waitUntil: "networkidle" });
+    const frais = await compter(p);
+    verifier(frais.libres >= 10 && frais.wolt === 0, `client · ${etat} · Fruits & légumes : les ${frais.libres} photos libres du site sont revenues d'elles-mêmes`);
     verifier(demandes.length === 0, `client · ${etat} · le navigateur n'a demandé aucune adresse de l'espace du gérant`);
     const reponse = await fetch(BASE + "/admin/repere/lait-tnuva-3-1-l.jpg", { redirect: "manual" });
     verifier(reponse.status >= 300 && reponse.status < 400 && !(reponse.headers.get("content-type") ?? "").startsWith("image/"), `client · ${etat} · une photo demandée directement : refusée (réponse ${reponse.status}, renvoi vers la connexion)`);
@@ -147,7 +164,7 @@ const commeLeGerant = async (pourTous, ecran, options) => {
   await p.goto(BASE + "/", { waitUntil: "networkidle" });
   const accueil = await compter(p);
   verifier(accueil.bandeau === "gerant" && accueil.pourTous === (pourTous ? "oui" : "non"), `${etat} · accueil : le bandeau « Vue du gérant » est là`);
-  verifier(accueil.wolt >= 10 && accueil.icones === 0 && accueil.etiquettes === 0, `${etat} · accueil : ${accueil.wolt} cartes sur ${accueil.cartes} montrent la photo de Wolt, sans étiquette`);
+  verifier(accueil.wolt >= 10 && accueil.icones === 0 && accueil.libres === 0 && accueil.etiquettes === 0, `${etat} · accueil : ${accueil.wolt} cartes sur ${accueil.cartes} montrent la photo de Wolt (aucune photo libre), sans étiquette`);
   await p.locator("main article [data-repere=carte]").first().scrollIntoViewIfNeeded();
   const vues = await chargees(p, "[data-repere=carte] img");
   verifier(vues.vues >= 2 && vues.vides === 0, `${etat} · accueil : les photos de Wolt à l'écran sont bien arrivées (${vues.vues})`);
@@ -189,6 +206,23 @@ const commeLeGerant = async (pourTous, ecran, options) => {
   const place = await p.locator(ancre).evaluate((li) => { const r = li.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; });
   verifier(place && (await p.locator(ancre).locator("p").first().innerText()).trim() === nom, `${etat} · « Photos rapides » s'ouvre sur « ${nom} », la ligne est à l'écran et prête à recevoir l'image`);
 
+  // Un article qui a une photo LIBRE du site (un fruit) : c'est celle de Wolt que la fiche montre, et « Changer la
+  // photo » ouvre « Photos rapides » sur la vue « Avec photo » — l'article y est, puisqu'il a déjà une photo.
+  await p.goto(BASE + "/categorie/fruits-legumes", { waitUntil: "networkidle" });
+  const frais = await compter(p);
+  verifier(frais.wolt >= 10 && frais.libres === 0 && frais.icones === 0, `${etat} · Fruits & légumes : ${frais.wolt} cartes avec la photo de Wolt, à la place de la photo libre du site`);
+  await p.locator("main article:has([data-repere=carte]) h3 button").first().click();
+  const fruit = p.locator("dialog[open]");
+  await fruit.locator("[data-repere=fiche] img").waitFor();
+  const nomDuFruit = (await fruit.locator("h2").innerText()).trim();
+  const versLaLigne = await fruit.getByRole("link", { name: "Changer la photo" }).getAttribute("href");
+  verifier(/^\/admin\/produits\/photos\?vue=avec-photo#p-[a-z0-9]+$/.test(versLaLigne) && (await fruit.locator("img[src*='/produits/frais/']").count()) === 0, `${etat} · fiche de « ${nomDuFruit} » : la photo de Wolt, et « Changer la photo » mène à la vue « Avec photo »`);
+  await fruit.getByRole("link", { name: "Changer la photo" }).click();
+  await p.waitForURL(/\/admin\/produits\/photos\?vue=avec-photo#p-/);
+  const ligneDuFruit = `li${versLaLigne.slice(versLaLigne.indexOf("#"))}`;
+  await p.locator(ligneDuFruit).waitFor();
+  verifier((await p.locator(ligneDuFruit).locator("p").first().innerText()).trim() === nomDuFruit, `${etat} · « Photos rapides », vue « Avec photo » : la ligne de « ${nomDuFruit} » est là`);
+
   // Un rayon, la recherche, une page en hébreu
   await p.goto(BASE + "/categorie/cremerie-oeufs", { waitUntil: "networkidle" });
   const rayon = await compter(p);
@@ -211,7 +245,7 @@ const commeLeGerant = async (pourTous, ecran, options) => {
   const commeClient = await compter(p);
   // (Le bandeau, lui, reste au gérant ; ce qu'un vrai client reçoit est vérifié plus haut, sans connexion.)
   if (pourTous) verifier(commeClient.bandeau === "client" && commeClient.wolt === accueil.wolt && commeClient.etiquettes === 0 && (await p.locator("main").getByText("Wolt", { exact: true }).count()) === 0, `${etat} · « Voir comme un client » : les ${commeClient.wolt} photos restent`);
-  else verifier(commeClient.bandeau === "client" && commeClient.wolt === 0 && commeClient.icones === accueil.wolt && !ADRESSE_DE_PHOTO.test(await p.content()), `${etat} · « Voir comme un client » : plus aucune photo de Wolt, les ${commeClient.icones} icônes sont revenues`);
+  else verifier(commeClient.bandeau === "client" && commeClient.wolt === 0 && commeClient.icones >= 10 && commeClient.libres >= 4 && commeClient.icones + commeClient.libres === commeClient.cartes && !ADRESSE_DE_PHOTO.test(await p.content()), `${etat} · « Voir comme un client » : plus aucune photo de Wolt — ${commeClient.icones} icônes et ${commeClient.libres} photos libres du site sont revenues`);
   await p.getByRole("button", { name: "Revenir à ma vue" }).click();
   await p.locator("[data-vue-gerant=gerant]").waitFor();
   await p.waitForFunction((n) => document.querySelectorAll("main article [data-repere=carte]").length === n, accueil.wolt);
