@@ -28,7 +28,7 @@ Ce que le flyer annonce, et d'où cela vient sur le site :
 - « plus de 650 articles » (678 en vente le 24 novembre 2026) ;
 - 19 villes livrées (un quartier vendu à son prix n'est pas une ville de plus) ;
 - le numéro WhatsApp du gérant ; réponses en français, en anglais et en hébreu ;
-- le QR code (`elements/qr-flyer.svg`) mène à `https://www.touristorder.com/?via=flyer` : le site s'ouvre dans la langue du téléphone. Le site ne fait rien de `via=flyer` pour l'instant ; il pourra servir à compter les visites venues du flyer.
+- le QR code (`elements/qr-flyer.svg`) mène à `https://www.touristorder.com/?via=flyer` : le site s'ouvre dans la langue du téléphone. Depuis le 7 décembre le site lit ce `via=flyer` : les visiteurs et les commandes venus du flyer se comptent dans l'espace du gérant, page « Partenaires » (partenaire « Flyer », `lib/provenance.ts`). Un autre support (une affiche, la fiche d'une agence) a son propre lien et son QR code, à créer et à télécharger sur cette page.
 
 **Si l'un de ces points change sur le site, le flyer est à refaire** : changer `LANGUES`, relancer le générateur, relire le QR code dans l'aperçu (`tests/affiche.test.ts` signale les points qui se lisent dans le code).
 

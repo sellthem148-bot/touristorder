@@ -214,6 +214,7 @@ const fr = {
           "**Pour le paiement** : le mode choisi et la date du règlement. Nous ne recueillons ni numéro de carte ni identifiants bancaires sur ce site.",
           "**Pour votre espace client** : votre adresse e-mail, vos coordonnées enregistrées, la langue choisie et l'historique de vos commandes.",
           "**Données techniques** : l'adresse IP, utilisée brièvement pour protéger le site contre les abus.",
+          "**D'où vous venez** : si vous arrivez sur le site par le lien ou le QR code d'un de nos partenaires (une agence de location, un flyer), nous notons ce partenaire sur votre commande, pour savoir qui nous a fait connaître.",
         ],
       },
       usage: {
@@ -234,7 +235,7 @@ const fr = {
       },
       cookies: {
         titre: "Cookies et stockage dans votre navigateur",
-        p1: "Le site n'utilise ni cookie publicitaire ni outil de suivi. Il utilise seulement ce qui est nécessaire à son fonctionnement : un cookie de connexion si vous ouvrez votre espace client, un cookie qui retient la langue choisie, et le stockage de votre navigateur pour garder votre panier et les liens de suivi de vos commandes.",
+        p1: "Le site n'utilise ni cookie publicitaire ni outil de suivi. Il utilise seulement ce qui est nécessaire à son fonctionnement : un cookie de connexion si vous ouvrez votre espace client, un cookie qui retient la langue choisie, et le stockage de votre navigateur pour garder votre panier et les liens de suivi de vos commandes. Si vous êtes arrivé par le lien d'un partenaire, votre navigateur retient aussi ce partenaire pendant 30 jours.",
       },
       duree: {
         titre: "Combien de temps",

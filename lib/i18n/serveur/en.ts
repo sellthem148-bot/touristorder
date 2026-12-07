@@ -209,6 +209,7 @@ const en: DictionnaireServeur = {
           "**For payment**: the method chosen and the date of payment. We do not collect card numbers or bank login details on this site.",
           "**For your account**: your email address, your saved details, the language you chose and your order history.",
           "**Technical data**: your IP address, used briefly to protect the site against abuse.",
+          "**Where you came from**: if you reach the site through the link or QR code of one of our partners (a rental agency, a flyer), we note that partner on your order, to know who introduced us.",
         ],
       },
       usage: {
@@ -228,7 +229,7 @@ const en: DictionnaireServeur = {
       },
       cookies: {
         titre: "Cookies and storage in your browser",
-        p1: "The site uses no advertising cookies and no tracking tools. It uses only what it needs to work: a sign-in cookie if you open your account, a cookie that remembers the language you chose, and your browser's storage to keep your cart and the tracking links for your orders.",
+        p1: "The site uses no advertising cookies and no tracking tools. It uses only what it needs to work: a sign-in cookie if you open your account, a cookie that remembers the language you chose, and your browser's storage to keep your cart and the tracking links for your orders. If you arrived through a partner's link, your browser also remembers that partner for 30 days.",
       },
       duree: {
         titre: "How long we keep it",

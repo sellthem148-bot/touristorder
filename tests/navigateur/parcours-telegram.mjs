@@ -116,6 +116,30 @@ try {
   verifier(/^Nouvelle commande n°\d+ /.test(alerte) && alerte.includes(`${NOM} · Netanya`) && /1 article · \d+,\d\d ₪ à recevoir \(Bit\)/.test(alerte) && alerte.includes("Demande hors catalogue : 1 parasol") && /\/admin\/commandes\/\w+$/.test(alerte),
     "l'alerte dit : numéro, client, ville, montant à recevoir, demande hors catalogue, lien vers la commande");
 
+  // Un client arrivé par le lien d'un partenaire (« ?via=… ») : l'alerte dit par qui il est venu
+  verifier(!/Venu par/.test(alerte), "un client arrivé directement : l'alerte ne parle d'aucun partenaire");
+  await admin.goto(BASE + "/admin/partenaires");
+  await admin.getByLabel("Nom du partenaire").first().fill("Agence Alerte");
+  await admin.getByRole("button", { name: "Créer le lien" }).click();
+  await admin.getByText("Lien créé pour « Agence Alerte ».").waitFor();
+  const venu = await (await navigateur.newContext({ ...devices["iPhone 13"] })).newPage();
+  venu.on("pageerror", (e) => erreurs.push(String(e)));
+  await venu.goto(BASE + "/?via=agence-alerte", { waitUntil: "networkidle" });
+  await venu.getByRole("button", { name: "Ajouter Pack d'eau 6 × 1,5 L au panier" }).first().click();
+  await venu.goto(BASE + "/panier");
+  await venu.getByText("Pack d'eau").first().waitFor();
+  await venu.getByLabel("Votre nom").fill("Noa Partenaire");
+  await venu.getByLabel("Votre numéro de téléphone (WhatsApp)").fill("+33 6 99 88 77 55");
+  await venu.getByLabel("Votre adresse e-mail").fill(`noa${Date.now() % 100000}@exemple.test`);
+  await venu.getByLabel("Ville").selectOption("Netanya");
+  await venu.getByText("Maison", { exact: true }).click();
+  await venu.getByLabel("Rue et numéro", { exact: true }).fill("Herzl 12");
+  await venu.getByRole("button", { name: /^Commander/ }).click();
+  await venu.waitForURL(/\/suivi\//);
+  for (let i = 0; i < 40 && faux.envoyes.length < 4; i++) await venu.waitForTimeout(250);
+  const lignesDeLAlerte = (faux.envoyes[3]?.text ?? "").split("\n");
+  verifier(faux.envoyes.length === 4 && lignesDeLAlerte.includes("Venu par : Agence Alerte") && /\/admin\/commandes\/\w+$/.test(lignesDeLAlerte.at(-1)), "un client arrivé par le lien d'un partenaire : l'alerte dit « Venu par : Agence Alerte »");
+
   // Retirer l'alerte : plus rien ne part
   await admin.goto(BASE + "/admin/reglages");
   await partie.getByRole("button", { name: "Retirer l'alerte" }).click();

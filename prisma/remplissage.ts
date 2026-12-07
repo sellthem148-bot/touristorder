@@ -720,6 +720,28 @@ export async function montrerLesPhotosDeWoltATous(prisma: PrismaClient): Promise
   return "Photos de Wolt pour tout le monde : activées (le gérant les coupe dans ses réglages).";
 }
 
+/** Le partenaire du flyer : son QR code (affiches/elements/qr-flyer.svg) porte « ?via=flyer » depuis le 24 novembre. */
+export const PARTENAIRE_DU_FLYER = { nom: "Flyer", code: "flyer" } as const;
+export const CLE_PARTENAIRE_DU_FLYER = "partenaire-flyer-1207";
+
+/**
+ * « Savoir d'où viennent les clients » (le gérant, 7 décembre 2026). Le flyer circule déjà, et son QR code mène à
+ * « /?via=flyer » : son partenaire est créé une seule fois, pour que les commandes arrivées par lui portent un
+ * nom dans l'espace du gérant. S'il a déjà créé lui-même un partenaire à ce code, rien n'est touché ; ensuite la
+ * liste est à lui (page « Partenaires »).
+ */
+export async function creerLePartenaireDuFlyer(prisma: PrismaClient): Promise<string> {
+  const faite = await operationFaite(prisma, CLE_PARTENAIRE_DU_FLYER);
+  if (faite === null) return "Partenaire du flyer : réglages pas encore créés, rien de changé.";
+  if (faite) return "Partenaire du flyer : déjà créé une fois, rien de changé.";
+  const existe = await prisma.partenaire.findUnique({ where: { code: PARTENAIRE_DU_FLYER.code }, select: { id: true } });
+  await prisma.$transaction([
+    ...(existe ? [] : [prisma.partenaire.create({ data: { ...PARTENAIRE_DU_FLYER } })]),
+    noterOperation(prisma, CLE_PARTENAIRE_DU_FLYER),
+  ]);
+  return existe ? "Partenaire du flyer : un partenaire porte déjà ce lien, rien de changé." : "Partenaire du flyer : créé (« Flyer », lien ?via=flyer).";
+}
+
 /**
  * Ce qu'un rayon ne garde pas quand le gérant en demande une courte sélection (pur) : les articles que le CODE
  * y a mis en vente — lots de Wolt, liste du gérant, et les articles de sa liste remplacés le 12 novembre, sous

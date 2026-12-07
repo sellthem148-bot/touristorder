@@ -154,6 +154,8 @@ export async function creerCommande(entree: unknown, options: { clientConnecteId
       latitudeGoogle: positionValide(saisie.latitudeGoogle, saisie.longitudeGoogle)?.lat ?? null,
       longitudeGoogle: positionValide(saisie.latitudeGoogle, saisie.longitudeGoogle)?.lng ?? null,
       langue,
+      // D'où vient le client (le QR d'un flyer, le lien d'une agence) : un repère pour le gérant, jamais un prix.
+      provenance: saisie.provenance,
       dateLivraison: saisie.dateLivraison,
       creneau: saisie.creneau,
       notes: saisie.notes,

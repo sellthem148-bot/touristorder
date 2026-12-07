@@ -201,6 +201,7 @@ const es: DictionnaireServeur = {
           "**Para el pago**: la forma de pago elegida y la fecha del pago. En este sitio no recogemos números de tarjeta ni credenciales bancarias.",
           "**Para su área de cliente**: su correo electrónico, sus datos de contacto guardados, el idioma elegido y el historial de sus pedidos.",
           "**Datos técnicos**: la dirección IP, utilizada brevemente para proteger el sitio contra los abusos.",
+          "**De dónde viene**: si llega al sitio por el enlace o el código QR de uno de nuestros socios (una agencia de alquiler, un folleto), anotamos ese socio en su pedido, para saber quién nos dio a conocer.",
         ],
       },
       usage: {
@@ -220,7 +221,7 @@ const es: DictionnaireServeur = {
       },
       cookies: {
         titre: "Cookies y almacenamiento en su navegador",
-        p1: "El sitio no utiliza cookies publicitarias ni herramientas de seguimiento. Solo utiliza lo necesario para su funcionamiento: una cookie de inicio de sesión si abre su área de cliente, una cookie que recuerda el idioma elegido y el almacenamiento de su navegador para guardar su carrito y los enlaces de seguimiento de sus pedidos.",
+        p1: "El sitio no utiliza cookies publicitarias ni herramientas de seguimiento. Solo utiliza lo necesario para su funcionamiento: una cookie de inicio de sesión si abre su área de cliente, una cookie que recuerda el idioma elegido y el almacenamiento de su navegador para guardar su carrito y los enlaces de seguimiento de sus pedidos. Si llegó por el enlace de un socio, su navegador también recuerda a ese socio durante 30 días.",
       },
       duree: {
         titre: "Durante cuánto tiempo",

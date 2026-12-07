@@ -36,6 +36,7 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
               { href: "/admin/tarifs", libelle: "Tarifs" },
               { href: "/admin/villes", libelle: "Villes" },
               { href: "/admin/clients", libelle: "Clients" },
+              { href: "/admin/partenaires", libelle: "Partenaires" },
               { href: "/admin/statistiques", libelle: "Statistiques" },
               { href: "/admin/categories", libelle: "Catégories" },
               { href: "/admin/reglages", libelle: "Réglages" },

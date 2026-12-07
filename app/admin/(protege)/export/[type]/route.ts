@@ -2,6 +2,7 @@ import { exigerAdmin } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import { exportDesAchats, exportDesVentes, moisValide } from "@/lib/export";
 import { jourEnIsrael } from "@/lib/dates";
+import { partenairesConnus } from "@/lib/provenance-lecture";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export async function GET(requete: Request, { params }: { params: Promise<{ type
     where: mois === "tout" ? {} : { dateLivraison: { startsWith: `${mois}-` } },
     orderBy: [{ dateLivraison: "asc" }, { numero: "asc" }],
     select: {
-      numero: true, statut: true, createdAt: true, dateLivraison: true, nomClient: true, ville: true, paiement: true, payeLe: true, montantPaye: true,
+      numero: true, statut: true, createdAt: true, dateLivraison: true, nomClient: true, ville: true, paiement: true, payeLe: true, montantPaye: true, provenance: true,
       sousTotal: true, majoration: true, fraisService: true, fraisLivraison: true, pourboire: true, total: true,
       lignes: {
         orderBy: [{ boutique: "asc" }, { nom: "asc" }],
@@ -32,7 +33,7 @@ export async function GET(requete: Request, { params }: { params: Promise<{ type
     },
   });
 
-  const contenu = type === "ventes" ? exportDesVentes(commandes) : exportDesAchats(commandes);
+  const contenu = type === "ventes" ? exportDesVentes(commandes, await partenairesConnus()) : exportDesAchats(commandes);
   return new Response(contenu, {
     headers: {
       "content-type": "text/csv; charset=utf-8",

@@ -19,6 +19,7 @@ import { livraisonApresChangementDeZone } from "@/lib/villes";
 import { LONGUEUR_MAXIMALE_DES_LIMITES, LONGUEUR_MAXIMALE_DES_REPERES, lireLimites } from "@/lib/zones";
 import { derniereDiscussion, envoyerTelegram, estJetonTelegram, robotTelegram } from "@/lib/telegram";
 import { COOKIE_VUE_CLIENT, DUREE_VUE_CLIENT_S, oublierLeReglageDesPhotos } from "@/lib/vue-gerant";
+import { codeLibre, codePourLeNom } from "@/lib/provenance";
 
 const texte = (form: FormData, cle: string) => String(form.get(cle) ?? "");
 const id = (form: FormData, cle = "id") => {
@@ -661,4 +662,57 @@ export async function changerLaVueDuSite(form: FormData) {
     c.delete(COOKIE_VUE_CLIENT);
   }
   refresh();
+}
+
+// ─── Partenaires : d'où viennent les clients (lib/provenance.ts) ──────────────────
+
+const NOMBRE_MAX_DE_PARTENAIRES = 200;
+const nomDePartenaire = (form: FormData) => texte(form, "nom").replace(/\s+/g, " ").trim();
+const nomRefuse = (nom: string) => nom.length < 2 || nom.length > 60;
+
+/** Un partenaire de plus : son lien (« ?via=<code> », le code vient de son nom) et le QR code de ce lien. */
+export async function ajouterPartenaire(form: FormData) {
+  await exigerAdmin();
+  const nom = nomDePartenaire(form);
+  if (nomRefuse(nom)) redirect(avecMessage("/admin/partenaires", "erreur", "Donne un nom au partenaire (2 à 60 caractères)."));
+  const pris = (await prisma.partenaire.findMany({ select: { code: true } })).map((p) => p.code);
+  if (pris.length >= NOMBRE_MAX_DE_PARTENAIRES) redirect(avecMessage("/admin/partenaires", "erreur", "Trop de partenaires : supprime ceux qui ne servent plus."));
+  const code = codeLibre(codePourLeNom(nom), pris);
+  try {
+    await prisma.partenaire.create({ data: { nom, code } });
+  } catch (e) {
+    // Deux ajouts au même instant : le code vient d'être pris.
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      redirect(avecMessage("/admin/partenaires", "erreur", "Ce lien vient d'être créé. Recharge la page."));
+    }
+    throw e;
+  }
+  // Le message d'abord, l'ancre ensuite : la page s'ouvre sur le nouveau partenaire.
+  redirect(`${avecMessage("/admin/partenaires", "ok", `Lien créé pour « ${nom} ».`)}#p-${code}`);
+}
+
+/** Le nom seulement : le lien (son code) ne change jamais, il est peut-être déjà imprimé. */
+export async function renommerPartenaire(form: FormData) {
+  await exigerAdmin();
+  const partenaireId = id(form);
+  if (!partenaireId) return;
+  const nom = nomDePartenaire(form);
+  if (nomRefuse(nom)) redirect(avecMessage("/admin/partenaires", "erreur", "Donne un nom au partenaire (2 à 60 caractères)."));
+  await prisma.partenaire.updateMany({ where: { id: partenaireId }, data: { nom } });
+  redirect(avecMessage("/admin/partenaires", "ok", `Nom enregistré : « ${nom} ». Son lien ne change pas.`));
+}
+
+/** Seulement tant qu'aucune commande n'est arrivée par ce lien : sinon elles perdraient le nom de leur provenance. */
+export async function supprimerPartenaire(form: FormData) {
+  await exigerAdmin();
+  const partenaireId = id(form);
+  if (!partenaireId) return;
+  const partenaire = await prisma.partenaire.findUnique({ where: { id: partenaireId }, select: { nom: true, code: true } });
+  if (!partenaire) redirect(avecMessage("/admin/partenaires", "erreur", "Ce partenaire n'existe plus."));
+  const commandes = await prisma.commande.count({ where: { provenance: partenaire.code } });
+  if (commandes > 0) {
+    redirect(avecMessage("/admin/partenaires", "erreur", `Impossible : ${commandes} commande${commandes > 1 ? "s sont arrivées" : " est arrivée"} par ce lien.`));
+  }
+  await prisma.partenaire.deleteMany({ where: { id: partenaireId } });
+  redirect(avecMessage("/admin/partenaires", "ok", `« ${partenaire.nom} » supprimé.`));
 }

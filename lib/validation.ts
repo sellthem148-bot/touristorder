@@ -4,6 +4,7 @@ import { cleDeVariante, type Selection } from "./options";
 import { REMPLACEMENTS } from "./choix-commande";
 import { LOGEMENTS } from "./adresse";
 import { LONGUEUR_ADRESSE_GOOGLE, LONGUEUR_REPERES_GOOGLE, LONGUEUR_VILLE_GOOGLE } from "./lieu-google";
+import { codeDeProvenance } from "./provenance";
 import frServeur, { type DictionnaireServeur } from "./i18n/serveur/fr";
 
 export const ligneSchema = z.object({
@@ -72,6 +73,8 @@ export function schemasPour(m: MessagesErreur) {
     reperesGoogle: reconnuParGoogle(LONGUEUR_REPERES_GOOGLE),
     latitudeGoogle: coordonneeGoogle,
     longitudeGoogle: coordonneeGoogle,
+    // Le lien par lequel le client est arrivé (lib/provenance.ts) : un code, ou rien — jamais une erreur.
+    provenance: z.unknown().optional().transform(codeDeProvenance),
     dateLivraison: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: m.jourRequis }),
     creneau: texte(1, 60, m.creneauRequis),
     notes: z.string().trim().max(1000, { error: max(1000) }).default(""),

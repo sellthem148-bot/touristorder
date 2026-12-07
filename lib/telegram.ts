@@ -28,6 +28,8 @@ export type AlerteCommande = {
   zoneAVerifier?: string | null;
   /** Google situe l'adresse dans une ville qui n'est dans aucune zone du gérant : son nom. */
   villeHorsZones?: string | null;
+  /** D'où vient le client : le nom du partenaire dont il a suivi le lien (lib/provenance.ts) ; rien s'il est arrivé directement. */
+  provenance?: string | null;
   lienAdmin: string;
 };
 
@@ -44,6 +46,7 @@ export function texteDeLAlerte(c: AlerteCommande): string {
     ...(demande ? [`Demande hors catalogue : ${demande.length > 300 ? `${demande.slice(0, 300)}…` : demande}`] : []),
     ...(c.zoneAVerifier ? [`Zone à vérifier : l'adresse désigne ${c.zoneAVerifier}, le client a choisi ${c.ville}`] : []),
     ...(!c.zoneAVerifier && c.villeHorsZones ? [`Zone à vérifier : Google situe l'adresse à ${c.villeHorsZones.replace(/\s+/g, " ").slice(0, 80)} (hors de tes zones), le client a choisi ${c.ville}`] : []),
+    ...(c.provenance ? [`Venu par : ${c.provenance.replace(/\s+/g, " ").slice(0, 80)}`] : []),
     c.lienAdmin,
   ].join("\n");
 }

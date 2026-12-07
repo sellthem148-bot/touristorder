@@ -9,6 +9,7 @@ import { EntreePage } from "@/components/EntreePage";
 import { BarreDeNavigation } from "@/components/BarreDeNavigation";
 import { Apparition } from "@/components/Apparition";
 import { BandeauDuGerant } from "@/components/admin/VueDuGerant";
+import { Provenance } from "@/components/Provenance";
 import { FOND_DE_LA_BOUTIQUE, FOND_SOMBRE } from "@/lib/fond";
 import { NOM_DU_SITE } from "@/lib/marque";
 import { traduction } from "@/lib/traduction";
@@ -25,6 +26,8 @@ export default async function LayoutBoutique({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <BarreDeNavigation />
         </Suspense>
+        {/* Retient le lien par lequel le visiteur est arrivé (« ?via=… ») ; n'affiche rien. */}
+        <Provenance />
         <EnTete t={t} langue={langue} />
         {/* Pour le gérant connecté seulement (rien pour un client) : ce qu'il voit de plus qu'eux sur son site. */}
         <BandeauDuGerant />

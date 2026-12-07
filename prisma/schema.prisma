@@ -98,6 +98,10 @@ model Commande {
   // La langue du site au moment de la commande (lib/langues.ts) : celle de l'e-mail de confirmation
   // et des messages WhatsApp que le gérant envoie au client.
   langue         String          @default("fr")
+  // D'où vient le client : le code du lien par lequel il est arrivé (« flyer », « elite-home-group » —
+  // voir Partenaire et lib/provenance.ts). Vide = arrivé directement. Reçu du navigateur : un simple
+  // repère pour le gérant, jamais un prix ni une raison de refuser une commande.
+  provenance     String          @default("")
   dateLivraison  String // AAAA-MM-JJ, jour israélien
   creneau        String
   notes          String          @default("")
@@ -139,6 +143,17 @@ model Commande {
 
 // L'espace client : créé à la première commande, retrouvé par l'adresse e-mail
 // (en minuscules). Pas de mot de passe : on y entre par un lien envoyé à cette adresse.
+// D'où viennent les clients : un lien (et son QR code) par partenaire — une agence de location, le flyer,
+// une affiche. Le lien est l'adresse du site suivie de « ?via=<code> » ; une commande passée par un visiteur
+// arrivé ainsi porte ce code (Commande.provenance). Rien ici n'est montré au client.
+model Partenaire {
+  id        String   @id @default(cuid())
+  nom       String // pour le gérant : « Elite Home Group », « Flyer »
+  code      String   @unique // ce que porte le lien — ne change plus une fois le lien donné ou imprimé
+  arrivees  Int      @default(0) // visiteurs arrivés par ce lien (une fois par navigateur et par mois)
+  createdAt DateTime @default(now())
+}
+
 model Client {
   id        String     @id @default(cuid())
   email     String     @unique

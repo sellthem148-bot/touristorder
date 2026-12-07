@@ -12,6 +12,8 @@ import { envoyerCourrielsDeCommande } from "@/lib/commande-courriels";
 import { adresseDuSite } from "@/lib/site";
 import { langueActuelle, traduction } from "@/lib/traduction";
 import { referenceDeCommande } from "@/lib/reference";
+import { codeDeProvenance } from "@/lib/provenance";
+import { estAdmin } from "@/lib/admin";
 
 export type EtatCommande = {
   erreur?: string;
@@ -69,6 +71,8 @@ export async function passerCommande(_avant: EtatCommande, form: FormData): Prom
     remplacement: form.get("remplacement") ?? "",
     paiement: form.get("paiement") ?? "",
     pourboire: Number(form.get("pourboire") ?? 0),
+    // Le lien par lequel ce navigateur est arrivé sur le site (le QR d'un flyer, une agence) : un repère pour le gérant.
+    provenance: form.get("provenance") ?? "",
     lignes,
   }, { clientConnecteId: client?.id, langue });
 
@@ -80,6 +84,23 @@ export async function passerCommande(_avant: EtatCommande, form: FormData): Prom
   const commandeId = resultat.id;
   after(() => envoyerCourrielsDeCommande(commandeId, site));
   redirect(lien(`/suivi/${resultat.jeton}?nouvelle=1`));
+}
+
+/**
+ * Un visiteur vient d'arriver par le lien d'un partenaire (« ?via=flyer ») : une arrivée de plus pour lui.
+ * Un simple compteur — rien n'est gardé du visiteur, un code inconnu ne crée rien, et les visites du gérant
+ * connecté (il essaie ses liens) ne comptent pas. Ne lève jamais : rien n'en dépend côté client.
+ */
+export async function noterArrivee(code: unknown): Promise<void> {
+  const via = codeDeProvenance(code);
+  if (!via) return;
+  try {
+    if (!autoriser(`arrivee:${await ipDuVisiteur()}`, 20, 10 * 60 * 1000)) return;
+    if (await estAdmin()) return;
+    await prisma.partenaire.updateMany({ where: { code: via }, data: { arrivees: { increment: 1 } } });
+  } catch {
+    // Un compteur seulement.
+  }
 }
 
 /**

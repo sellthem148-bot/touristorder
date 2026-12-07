@@ -185,12 +185,13 @@ describe("export comptable", () => {
     expect(rangs[0]).toContain('"N° commande";"Commandée le";"Livraison";"Client"');
     // Payée et livrée : 65 encaissés, achats 16 (l'article indisponible ne compte pas), marge 49.
     expect(rangs[1]).toContain('"1";"10/11/2026 10:30";"12/11/2026";"Sarah Cohen";"Netanya";"Livrée";"Bit";"10/11/2026 11:00"');
-    expect(rangs[1].endsWith('"65,00";"65,00";"0,00";"0,00";"16,00";"49,00"')).toBe(true);
+    // (La dernière colonne, « Venu par », est vide : ces clients sont arrivés sans lien de partenaire.)
+    expect(rangs[1].endsWith('"65,00";"65,00";"0,00";"0,00";"16,00";"49,00";""')).toBe(true);
     // Pas encore payée : tout reste à recevoir.
-    expect(rangs[2].endsWith('"65,00";"0,00";"65,00";"0,00";"16,00";"49,00"')).toBe(true);
+    expect(rangs[2].endsWith('"65,00";"0,00";"65,00";"0,00";"16,00";"49,00";""')).toBe(true);
     // Annulée après paiement : tout est à rembourser, rien n'a été acheté.
     expect(rangs[3]).toContain('"Annulée"');
-    expect(rangs[3].endsWith('"65,00";"65,00";"0,00";"65,00";"0,00";"0,00"')).toBe(true);
+    expect(rangs[3].endsWith('"65,00";"65,00";"0,00";"65,00";"0,00";"0,00";""')).toBe(true);
   });
   it("achats Wolt : seulement les articles réellement achetés (commande passée sur Wolt, article disponible)", () => {
     const f = exportDesAchats([commande(1, "LIVREE"), commande(2, "RECUE"), commande(3, "ANNULEE"), commande(4, "COMMANDEE", { lignes: [ligne("Lait", 3, 700, null)] })]);

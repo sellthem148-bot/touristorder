@@ -5,6 +5,7 @@
 import { margeEstimee } from "./calcul";
 import { etatDuPaiement } from "./paiement";
 import { LIBELLE_STATUT } from "./statuts";
+import { libelleDeProvenance } from "./provenance";
 import type { StatutCommande } from "@prisma/client";
 
 /** Une cellule : guillemets doublés, et une valeur qui commence comme une formule est neutralisée. */
@@ -57,6 +58,8 @@ export type CommandeAExporter = {
   paiement: string;
   payeLe: Date | null;
   montantPaye: number;
+  /** Le code du lien par lequel le client est arrivé (lib/provenance.ts) ; vide = arrivé directement. */
+  provenance?: string;
   sousTotal: number;
   majoration: number;
   fraisService: number;
@@ -75,12 +78,15 @@ export type CommandeAExporter = {
   }[];
 };
 
-/** Les entrées : une ligne par commande, annulées comprises (leur statut le dit). */
-export function exportDesVentes(commandes: CommandeAExporter[]): string {
+/**
+ * Les entrées : une ligne par commande, annulées comprises (leur statut le dit).
+ * `partenaires` nomme la provenance (dernière colonne) ; sans eux, c'est le code du lien qui s'écrit.
+ */
+export function exportDesVentes(commandes: CommandeAExporter[], partenaires: { code: string; nom: string }[] = []): string {
   const entetes = [
     "N° commande", "Commandée le", "Livraison", "Client", "Ville", "Statut", "Mode de paiement", "Payée le",
     "Articles", "Supplément horaire", "Frais de service", "Frais de livraison", "Pourboire", "Total",
-    "Encaissé", "Reste à recevoir", "À rembourser", "Achats Wolt estimés", "Marge estimée",
+    "Encaissé", "Reste à recevoir", "À rembourser", "Achats Wolt estimés", "Marge estimée", "Venu par",
   ];
   const lignes = commandes.map((c) => {
     const paiement = etatDuPaiement(c);
@@ -94,6 +100,7 @@ export function exportDesVentes(commandes: CommandeAExporter[]): string {
       montantCsv(paiement.etat === "A_REMBOURSER" ? paiement.montant : 0),
       // Une commande annulée n'a rien coûté sur Wolt.
       montantCsv(annulee ? 0 : cout), montantCsv(annulee ? 0 : marge),
+      libelleDeProvenance(c.provenance ?? "", partenaires) ?? "",
     ];
   });
   return csv(entetes, lignes);

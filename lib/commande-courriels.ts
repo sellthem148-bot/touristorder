@@ -12,6 +12,8 @@ import { messageDeReglement } from "./paiement";
 import { envoyerTelegram, texteDeLAlerte } from "./telegram";
 import { zoneASignaler } from "./zones";
 import { zonesLivrees } from "./zones-lecture";
+import { libelleDeProvenance } from "./provenance";
+import { partenairesConnus } from "./provenance-lecture";
 import { adresseComplete } from "./adresse";
 import { referenceDeCommande } from "./reference";
 import { prefixeDe, remplir } from "./langues";
@@ -29,7 +31,7 @@ export async function envoyerCourrielsDeCommande(commandeId: string, site: strin
         where: { id: commandeId },
         select: {
           id: true, numero: true, jeton: true, email: true, clientId: true, nomClient: true, telephone: true, ville: true, logement: true, adresse: true, villeGoogle: true, reperesGoogle: true, latitudeGoogle: true, longitudeGoogle: true, etage: true, appartement: true, codeEntree: true, langue: true,
-          dateLivraison: true, creneau: true, paiement: true, notes: true, demandeLibre: true, express: true, tarifNom: true, majorationPct: true,
+          dateLivraison: true, creneau: true, paiement: true, notes: true, demandeLibre: true, express: true, tarifNom: true, majorationPct: true, provenance: true,
           sousTotal: true, majoration: true, fraisService: true, fraisLivraison: true, pourboire: true, total: true,
           // Jamais le prix d'achat, la boutique ni le lien Wolt dans un e-mail au client.
           lignes: { where: { indisponible: false }, orderBy: { nom: "asc" }, select: { nom: true, options: true, quantite: true, prixUnitaire: true } },
@@ -104,7 +106,8 @@ export async function envoyerCourrielsDeCommande(commandeId: string, site: strin
           reglages.telegramDiscussion,
           texteDeLAlerte({
             numero: c.numero, reference, nomClient: c.nomClient, ville: c.ville, jour: donnees.jour, creneau: c.creneau, total: c.total, paiement: c.paiement,
-            nombreArticles: c.lignes.reduce((s, l) => s + l.quantite, 0), demandeLibre: c.demandeLibre, zoneAVerifier: signalement?.zone, villeHorsZones: signalement?.horsZones, lienAdmin: `${site}/admin/commandes/${c.id}`,
+            nombreArticles: c.lignes.reduce((s, l) => s + l.quantite, 0), demandeLibre: c.demandeLibre, zoneAVerifier: signalement?.zone, villeHorsZones: signalement?.horsZones,
+            provenance: c.provenance ? libelleDeProvenance(c.provenance, await partenairesConnus()) : null, lienAdmin: `${site}/admin/commandes/${c.id}`,
           }),
         ),
       );

@@ -27,6 +27,8 @@ import { zoneASignaler } from "@/lib/zones";
 import { zonesLivrees } from "@/lib/zones-lecture";
 import { livraisonApresChangementDeZone } from "@/lib/villes";
 import { referenceDeCommande } from "@/lib/reference";
+import { libelleDeProvenance } from "@/lib/provenance";
+import { partenairesConnus } from "@/lib/provenance-lecture";
 
 export const metadata = { title: "Commande" };
 
@@ -48,7 +50,7 @@ export default async function PageCommande({ params, searchParams }: PageProps<"
   await exigerAdmin();
   const { id } = await params;
   const { ok, erreur } = await searchParams;
-  const [c, reglages, zones, villes] = await Promise.all([
+  const [c, reglages, zones, villes, partenaires] = await Promise.all([
     prisma.commande.findUnique({
       where: { id },
       include: { lignes: { orderBy: [{ boutique: "asc" }, { nom: "asc" }], include: { produit: { select: { nomWolt: true } } } } },
@@ -56,8 +58,11 @@ export default async function PageCommande({ params, searchParams }: PageProps<"
     lireReglages(),
     zonesLivrees(),
     prisma.ville.findMany({ orderBy: [{ ordre: "asc" }, { nom: "asc" }], select: { nom: true, supplementLivraison: true, active: true } }),
+    partenairesConnus(),
   ]);
   if (!c) notFound();
+  // D'où vient le client : le lien d'un partenaire (le QR du flyer, une agence), s'il est arrivé par là.
+  const venuPar = libelleDeProvenance(c.provenance, partenaires);
 
   // La zone de livraison : le client l'a choisie dans une liste, son adresse en désigne peut-être une autre
   // (le nom d'une autre ville, d'un quartier, ou un repère saisi dans « Villes »). Tant que rien n'est livré,
@@ -376,6 +381,11 @@ export default async function PageCommande({ params, searchParams }: PageProps<"
             {langueClient.langue !== "fr" && (
               <p className="rounded-lg bg-sky-50 p-2 text-sky-900">
                 Langue du client : <strong>{NOM_DE_LA_LANGUE[langueClient.langue]}</strong>. Ton message WhatsApp et son e-mail sont écrits dans sa langue.
+              </p>
+            )}
+            {venuPar && (
+              <p data-provenance className="text-slate-600">
+                Venu par : <Link href={`/admin/partenaires#p-${c.provenance}`} className="font-semibold text-slate-900 underline decoration-slate-300 underline-offset-2">{venuPar}</Link>
               </p>
             )}
             <p className="pt-1 font-medium">{libelleDuJour(c.dateLivraison)} · {c.creneau}</p>

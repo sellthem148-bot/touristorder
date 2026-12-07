@@ -23,6 +23,7 @@ import { libelleDuMode } from "@/lib/i18n/rayons";
 import type { ReglagesPublics } from "@/lib/reglages";
 import type { JourDeLivraison } from "@/lib/creneaux";
 import { actualiserPanier, passerCommande, type EtatCommande } from "../actions";
+import { useProvenance } from "@/components/Provenance";
 
 type Coordonnees = { email: string; nom: string; telephone: string; ville: string; logement: string; adresse: string; etage: string; appartement: string; codeEntree: string };
 
@@ -83,6 +84,7 @@ export function PageDuPanier({ reglages, jours, limitePassee, client, demande, a
   const { langue, t, lien } = useTraduction();
   const p = t.panier;
   const [etat, envoyer, enCours] = useActionState<EtatCommande, FormData>(passerCommande, {});
+  const provenance = useProvenance();
   const [v, setV] = useState<Valeurs>({
     // Un client connecté retrouve ses coordonnées (s'il habite toujours une ville livrée).
     nomClient: client?.nom ?? "",
@@ -635,6 +637,8 @@ export function PageDuPanier({ reglages, jours, limitePassee, client, demande, a
             <label htmlFor="site">{p.nePasRemplir}</label>
             <input id="site" name="site" tabIndex={-1} autoComplete="off" defaultValue="" />
           </div>
+          {/* Le lien par lequel ce navigateur est arrivé (le QR d'un flyer, une agence) : un repère pour le gérant. */}
+          <input type="hidden" name="provenance" value={provenance} />
           <input
             type="hidden"
             name="lignes"
