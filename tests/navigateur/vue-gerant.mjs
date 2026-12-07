@@ -39,18 +39,18 @@ const chargees = async (p, selecteur) => {
   return p.evaluate((s) => { const vues = [...document.querySelectorAll(s)].filter((i) => { const r = i.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0; }); return { vues: vues.length, vides: vues.filter((i) => i.naturalWidth === 0).length }; }, selecteur);
 };
 const compter = (p) => p.evaluate(() => ({
-  wolt: document.querySelectorAll("main article [data-repere=carte]").length,
-  etiquettes: document.querySelectorAll("main article [data-etiquette-gerant]").length,
-  icones: document.querySelectorAll("main article [data-sans-photo]").length,
-  libres: document.querySelectorAll("main article img[src*='/produits/frais/']").length,
-  cartes: document.querySelectorAll("main article").length,
+  wolt: document.querySelectorAll("main article:not([data-pack]) [data-repere=carte]").length,
+  etiquettes: document.querySelectorAll("main article:not([data-pack]) [data-etiquette-gerant]").length,
+  icones: document.querySelectorAll("main article:not([data-pack]) [data-sans-photo]").length,
+  libres: document.querySelectorAll("main article:not([data-pack]) img[src*='/produits/frais/']").length,
+  cartes: document.querySelectorAll("main article:not([data-pack])").length,
   bandeau: document.querySelector("[data-vue-gerant]")?.getAttribute("data-vue-gerant") ?? null,
   pourTous: document.querySelector("[data-vue-gerant]")?.getAttribute("data-pour-tous") ?? null,
 }));
 const forme = (p) => p.evaluate(() => {
   const haut = (el) => Math.round((el.getBoundingClientRect().height / el.getBoundingClientRect().width) * 100);
-  const wolt = document.querySelector("main article [data-repere=carte]");
-  const photo = document.querySelector("main article img.photo");
+  const wolt = document.querySelector("main article:not([data-pack]) [data-repere=carte]");
+  const photo = document.querySelector("main article:not([data-pack]) img.photo");
   return { wolt: wolt ? haut(wolt) : null, photo: photo ? haut(photo) : null };
 });
 
@@ -101,14 +101,14 @@ const commeUnClient = async (pourTous) => {
   const accueil = await compter(p);
   if (pourTous) {
     verifier(accueil.cartes >= 20 && accueil.wolt >= 10 && accueil.icones === 0 && accueil.etiquettes === 0 && accueil.bandeau === null, `client · ${etat} · accueil : ${accueil.wolt} cartes sur ${accueil.cartes} montrent la photo, plus aucune icône, pas d'étiquette, pas de bandeau`);
-    await p.locator("main article [data-repere=carte]").first().scrollIntoViewIfNeeded();
+    await p.locator("main article:not([data-pack]) [data-repere=carte]").first().scrollIntoViewIfNeeded();
     const vues = await chargees(p, "[data-repere=carte] img");
     verifier(vues.vues >= 2 && vues.vides === 0, `client · ${etat} · les photos à l'écran sont bien arrivées (${vues.vues})`);
     const formes = await forme(p);
     verifier(formes.wolt === 75 && (formes.photo === null || formes.photo === 75), `client · ${etat} · la zone d'image garde la forme des autres cartes (4:3)`);
     verifier(!(await deborde(p)), `client · ${etat} · accueil : la page tient dans l'écran`);
     if (OUT) await p.screenshot({ path: `${OUT}/vue-client-pour-tous-1-accueil.png` });
-    const carte = p.locator("main article:has([data-repere=carte])").first();
+    const carte = p.locator("main article:not([data-pack]):has([data-repere=carte])").first();
     await carte.getByRole("button", { name: /^Ajouter/ }).click();
     await carte.getByRole("button", { name: /^Retirer/ }).waitFor();
     ok(`client · ${etat} · le « + » d'une carte à photo de Wolt ajoute l'article au panier`);
@@ -127,8 +127,8 @@ const commeUnClient = async (pourTous) => {
     await p.goto(BASE + "/categorie/fruits-legumes", { waitUntil: "networkidle" });
     const frais = await compter(p);
     verifier(frais.wolt >= 10 && frais.libres === 0 && frais.icones === 0, `client · ${etat} · Fruits & légumes : ${frais.wolt} cartes avec la photo de Wolt, plus aucune photo libre`);
-    await p.locator("main article:has([data-repere=carte])").first().getByRole("button", { name: /^Ajouter/ }).click();
-    await p.locator("main article").first().getByRole("button", { name: /^Retirer/ }).waitFor();
+    await p.locator("main article:not([data-pack]):has([data-repere=carte])").first().getByRole("button", { name: /^Ajouter/ }).click();
+    await p.locator("main article:not([data-pack])").first().getByRole("button", { name: /^Retirer/ }).waitFor();
     await p.goto(BASE + "/panier", { waitUntil: "networkidle" });
     await p.locator("main li").first().waitFor();
     const vignettes = await p.locator("main img").evaluateAll((images) => images.map((i) => i.getAttribute("src") ?? ""));
@@ -144,7 +144,7 @@ const commeUnClient = async (pourTous) => {
     await p.goto(BASE + "/categorie/cremerie-oeufs", { waitUntil: "networkidle" });
     const rayon = await compter(p);
     verifier(rayon.cartes >= 20 && rayon.wolt === 0 && rayon.bandeau === null, `client · ${etat} · Crèmerie : ${rayon.cartes} cartes, aucune photo de Wolt`);
-    await p.locator("main article:has([data-sans-photo]) h3 button").first().click();
+    await p.locator("main article:not([data-pack]):has([data-sans-photo]) h3 button").first().click();
     await p.locator("dialog[open]").waitFor();
     verifier((await p.locator("dialog[open] [data-repere]").count()) === 0 && (await p.locator("dialog[open] img").count()) === 0, `client · ${etat} · fiche d'un article sans photo : pas de photo de Wolt, pas de lien vers l'espace du gérant`);
     await p.goto(BASE + "/categorie/fruits-legumes", { waitUntil: "networkidle" });
@@ -165,7 +165,7 @@ const commeLeGerant = async (pourTous, ecran, options) => {
   const accueil = await compter(p);
   verifier(accueil.bandeau === "gerant" && accueil.pourTous === (pourTous ? "oui" : "non"), `${etat} · accueil : le bandeau « Vue du gérant » est là`);
   verifier(accueil.wolt >= 10 && accueil.icones === 0 && accueil.libres === 0 && accueil.etiquettes === 0, `${etat} · accueil : ${accueil.wolt} cartes sur ${accueil.cartes} montrent la photo de Wolt (aucune photo libre), sans étiquette`);
-  await p.locator("main article [data-repere=carte]").first().scrollIntoViewIfNeeded();
+  await p.locator("main article:not([data-pack]) [data-repere=carte]").first().scrollIntoViewIfNeeded();
   const vues = await chargees(p, "[data-repere=carte] img");
   verifier(vues.vues >= 2 && vues.vides === 0, `${etat} · accueil : les photos de Wolt à l'écran sont bien arrivées (${vues.vues})`);
   verifier((await p.locator("main").getByText("Wolt", { exact: true }).count()) === 0 && (await p.locator("[data-repere=carte]").first().innerText()).trim() === "", `${etat} · aucune carte ne porte le mot « Wolt », même pour le gérant`);
@@ -178,7 +178,7 @@ const commeLeGerant = async (pourTous, ecran, options) => {
   if (OUT) await p.screenshot({ path: `${OUT}/vue-gerant-${ecran}-${pourTous ? "pour-tous" : "lui-seul"}-1-accueil.png` });
 
   // Le « + » d'une carte à photo de Wolt ajoute toujours au panier.
-  const carte = p.locator("main article:has([data-repere=carte])").first();
+  const carte = p.locator("main article:not([data-pack]):has([data-repere=carte])").first();
   await carte.scrollIntoViewIfNeeded();
   await carte.getByRole("button", { name: /^Ajouter/ }).click();
   await carte.getByRole("button", { name: /^Retirer/ }).waitFor();
@@ -211,7 +211,7 @@ const commeLeGerant = async (pourTous, ecran, options) => {
   await p.goto(BASE + "/categorie/fruits-legumes", { waitUntil: "networkidle" });
   const frais = await compter(p);
   verifier(frais.wolt >= 10 && frais.libres === 0 && frais.icones === 0, `${etat} · Fruits & légumes : ${frais.wolt} cartes avec la photo de Wolt, à la place de la photo libre du site`);
-  await p.locator("main article:has([data-repere=carte]) h3 button").first().click();
+  await p.locator("main article:not([data-pack]):has([data-repere=carte]) h3 button").first().click();
   const fruit = p.locator("dialog[open]");
   await fruit.locator("[data-repere=fiche] img").waitFor();
   const nomDuFruit = (await fruit.locator("h2").innerText()).trim();
@@ -248,7 +248,7 @@ const commeLeGerant = async (pourTous, ecran, options) => {
   else verifier(commeClient.bandeau === "client" && commeClient.wolt === 0 && commeClient.icones >= 10 && commeClient.libres >= 4 && commeClient.icones + commeClient.libres === commeClient.cartes && !ADRESSE_DE_PHOTO.test(await p.content()), `${etat} · « Voir comme un client » : plus aucune photo de Wolt — ${commeClient.icones} icônes et ${commeClient.libres} photos libres du site sont revenues`);
   await p.getByRole("button", { name: "Revenir à ma vue" }).click();
   await p.locator("[data-vue-gerant=gerant]").waitFor();
-  await p.waitForFunction((n) => document.querySelectorAll("main article [data-repere=carte]").length === n, accueil.wolt);
+  await p.waitForFunction((n) => document.querySelectorAll("main article:not([data-pack]) [data-repere=carte]").length === n, accueil.wolt);
   ok(`${etat} · « Revenir à ma vue » : ses photos et son bandeau reviennent`);
 
   // Déconnecté (cookies effacés) : le site redevient celui des clients

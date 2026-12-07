@@ -2931,6 +2931,15 @@ const es: TraductionsCatalogue = {
     "Tomates cerises": "Tomates cherry",
     "Œufs": "Huevos",
   },
+  // Les packs tout prêts de départ (prisma/packs-1207.ts) : leurs noms et leurs descriptions
+  packs: {
+    "Pack arrivée": "Pack de llegada",
+    "Pack petit-déjeuner": "Pack de desayuno",
+    "Pack apéro": "Pack de aperitivo",
+    "L'essentiel pour le premier soir et le petit-déjeuner du lendemain.": "Lo esencial para la primera noche y el desayuno del día siguiente.",
+    "De quoi bien commencer la journée.": "Todo para empezar bien el día.",
+    "Boissons et grignotage pour la soirée.": "Bebidas y algo para picar por la noche.",
+  },
 };
 
 export default es;

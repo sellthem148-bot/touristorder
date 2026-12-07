@@ -2939,6 +2939,15 @@ const ru: TraductionsCatalogue = {
     "Tomates cerises": "Помидоры черри",
     "Œufs": "Яйца",
   },
+  // Les packs tout prêts de départ (prisma/packs-1207.ts) : leurs noms et leurs descriptions
+  packs: {
+    "Pack arrivée": "Набор к приезду",
+    "Pack petit-déjeuner": "Набор для завтрака",
+    "Pack apéro": "Набор для аперитива",
+    "L'essentiel pour le premier soir et le petit-déjeuner du lendemain.": "Самое необходимое на первый вечер и завтрак на следующее утро.",
+    "De quoi bien commencer la journée.": "Всё для хорошего начала дня.",
+    "Boissons et grignotage pour la soirée.": "Напитки и закуски на вечер.",
+  },
 };
 
 export default ru;

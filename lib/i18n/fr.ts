@@ -452,6 +452,16 @@ const fr = {
     villesLivrees: "Villes livrées",
   },
 
+  // Les packs tout prêts de l'accueil : une sélection d'articles mise au panier d'un geste.
+  packs: {
+    titre: "Packs tout prêts",
+    sousTitre: "L'essentiel du séjour, ajouté à votre panier d'un geste.",
+    ajouter: "Ajouter le pack · {prix}",
+    ajoute: "Pack ajouté au panier",
+    contenu: "Dans ce pack",
+    libre: "Vous pourrez changer les quantités ou retirer un article dans votre panier.",
+  },
+
   introuvable: {
     metaTitre: "Page introuvable",
     surtitre: "Erreur 404",

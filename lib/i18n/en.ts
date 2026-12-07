@@ -443,6 +443,16 @@ const en: Dictionnaire = {
     villesLivrees: "Cities we deliver to",
   },
 
+  // Les packs tout prêts de l'accueil : une sélection d'articles mise au panier d'un geste.
+  packs: {
+    titre: "Ready-made packs",
+    sousTitre: "The essentials for your stay, added to your cart in one tap.",
+    ajouter: "Add the pack · {prix}",
+    ajoute: "Pack added to cart",
+    contenu: "In this pack",
+    libre: "You can change quantities or remove an item in your cart.",
+  },
+
   introuvable: {
     metaTitre: "Page not found",
     surtitre: "Error 404",

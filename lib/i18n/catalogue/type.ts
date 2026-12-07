@@ -15,4 +15,6 @@ export type TraductionsCatalogue = {
   tarifs: Record<string, string>;
   /** Ce que montrent les photos libres de droits de la page des crédits (« Tomates »). */
   sujets: Record<string, string>;
+  /** Noms et descriptions des packs tout prêts de départ (« Pack arrivée »). */
+  packs: Record<string, string>;
 };

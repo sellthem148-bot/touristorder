@@ -429,6 +429,16 @@ const he: Dictionnaire = {
     villesLivrees: "אזורי משלוח",
   },
 
+  // Les packs tout prêts de l'accueil : une sélection d'articles mise au panier d'un geste.
+  packs: {
+    titre: "חבילות מוכנות",
+    sousTitre: "כל מה שצריך לחופשה, מתווסף לסל בלחיצה אחת.",
+    ajouter: "הוספת החבילה · {prix}",
+    ajoute: "החבילה נוספה לסל",
+    contenu: "בחבילה הזו",
+    libre: "בסל תוכלו לשנות כמויות או להסיר פריט.",
+  },
+
   introuvable: {
     metaTitre: "העמוד לא נמצא",
     surtitre: "שגיאה 404",

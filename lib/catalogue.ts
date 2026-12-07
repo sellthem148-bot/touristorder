@@ -131,6 +131,16 @@ export async function vitrine(parCategorie = 10, langue: Langue = "fr") {
   );
 }
 
+/**
+ * Les articles d'un pack tout prêt tels que la boutique les montre (lib/packs.ts) : en vente, pas épuisés, et
+ * sans option à choisir — tout ce qu'un geste peut mettre au panier. Les autres ne sont pas rendus.
+ */
+export async function produitsCommandables(ids: string[], langue: Langue = "fr"): Promise<ProduitPublic[]> {
+  if (ids.length === 0) return [];
+  const liste = await prisma.produit.findMany({ where: { ...VISIBLE, epuise: false, id: { in: ids } }, select: PRODUIT_PUBLIC });
+  return (await versPublics(liste, langue)).filter((p) => p.options.length === 0);
+}
+
 /** « Les plus demandés » : les produits marqués Populaire ou Promo. */
 export async function misEnAvant(nombre = 12, langue: Langue = "fr") {
   const liste = await prisma.produit.findMany({

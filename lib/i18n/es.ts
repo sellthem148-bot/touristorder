@@ -430,6 +430,16 @@ const es: Dictionnaire = {
     villesLivrees: "Ciudades de entrega",
   },
 
+  // Les packs tout prêts de l'accueil : une sélection d'articles mise au panier d'un geste.
+  packs: {
+    titre: "Packs listos",
+    sousTitre: "Lo esencial de su estancia, añadido a su carrito con un solo gesto.",
+    ajouter: "Añadir el pack · {prix}",
+    ajoute: "Pack añadido al carrito",
+    contenu: "En este pack",
+    libre: "Podrá cambiar las cantidades o quitar un artículo en su carrito.",
+  },
+
   introuvable: {
     metaTitre: "Página no encontrada",
     surtitre: "Error 404",

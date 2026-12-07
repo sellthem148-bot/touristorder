@@ -126,7 +126,7 @@ try {
       await page("/categorie/cremerie-oeufs", "un grand rayon");
       // La fiche d'un article, ouverte par-dessus la page ; puis un article au panier (la barre du bas, le compteur).
       await p.evaluate(() => scrollTo(0, 0));
-      await p.locator("main article h3 button").first().click();
+      await p.locator("main article:not([data-pack]) h3 button").first().click();
       await p.locator("dialog.fiche[open]").waitFor();
       await p.waitForTimeout(700);
       const fiche = await mesurer(p, SEUIL);

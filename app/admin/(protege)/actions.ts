@@ -20,6 +20,8 @@ import { LONGUEUR_MAXIMALE_DES_LIMITES, LONGUEUR_MAXIMALE_DES_REPERES, lireLimit
 import { derniereDiscussion, envoyerTelegram, estJetonTelegram, robotTelegram } from "@/lib/telegram";
 import { COOKIE_VUE_CLIENT, DUREE_VUE_CLIENT_S, oublierLeReglageDesPhotos } from "@/lib/vue-gerant";
 import { codeLibre, codePourLeNom } from "@/lib/provenance";
+import { lireGroupes } from "@/lib/options";
+import { ARTICLES_MAX_PAR_PACK, descriptionDePack, nomDePack, PACKS_MAX, quantiteDansUnPack, refusDansUnPack } from "@/lib/packs";
 
 const texte = (form: FormData, cle: string) => String(form.get(cle) ?? "");
 const id = (form: FormData, cle = "id") => {
@@ -715,4 +717,95 @@ export async function supprimerPartenaire(form: FormData) {
   }
   await prisma.partenaire.deleteMany({ where: { id: partenaireId } });
   redirect(avecMessage("/admin/partenaires", "ok", `« ${partenaire.nom} » supprimé.`));
+}
+
+// ─── Packs tout prêts : une sélection d'articles mise au panier d'un geste (lib/packs.ts) ─────────
+
+/** La page « Packs », ouverte sur un pack, avec le message de l'action (et la recherche d'articles en cours). */
+const versLePack = (packId: string, cle: "ok" | "erreur", message: string, recherche = "") =>
+  `${avecMessage(`/admin/packs?pack=${packId}${recherche ? `&q=${encodeURIComponent(recherche)}` : ""}`, cle, message)}#pack-${packId}`;
+
+export async function creerPack(form: FormData) {
+  await exigerAdmin();
+  const nom = nomDePack(texte(form, "nom"));
+  const description = descriptionDePack(texte(form, "description"));
+  if (!nom) redirect(avecMessage("/admin/packs", "erreur", "Donne un nom au pack (2 à 60 caractères)."));
+  if (description === null) redirect(avecMessage("/admin/packs", "erreur", "La description est trop longue (200 caractères au plus)."));
+  if ((await prisma.pack.count()) >= PACKS_MAX) redirect(avecMessage("/admin/packs", "erreur", "Trop de packs : supprime ceux qui ne servent plus."));
+  const dernier = await prisma.pack.aggregate({ _max: { ordre: true } });
+  const pack = await prisma.pack.create({ data: { nom, description, ordre: (dernier._max.ordre ?? 0) + 1 }, select: { id: true } });
+  redirect(versLePack(pack.id, "ok", `Pack « ${nom} » créé. Ajoute-lui ses articles.`));
+}
+
+/** Son nom, sa description, son rang et s'il est proposé aux clients. */
+export async function enregistrerPack(form: FormData) {
+  await exigerAdmin();
+  const packId = id(form);
+  if (!packId) return;
+  const nom = nomDePack(texte(form, "nom"));
+  const description = descriptionDePack(texte(form, "description"));
+  if (!nom) redirect(versLePack(packId, "erreur", "Donne un nom au pack (2 à 60 caractères)."));
+  if (description === null) redirect(versLePack(packId, "erreur", "La description est trop longue (200 caractères au plus)."));
+  const ordre = Number(texte(form, "ordre"));
+  await prisma.pack.updateMany({
+    where: { id: packId },
+    data: { nom, description, actif: form.get("actif") === "on", ...(Number.isInteger(ordre) && ordre >= 0 && ordre <= 999 ? { ordre } : {}) },
+  });
+  redirect(versLePack(packId, "ok", `Pack « ${nom} » enregistré.`));
+}
+
+export async function supprimerPack(form: FormData) {
+  await exigerAdmin();
+  const packId = id(form);
+  if (!packId) return;
+  // Ses lignes partent avec lui ; les articles, eux, ne changent pas.
+  await prisma.pack.deleteMany({ where: { id: packId } });
+  redirect(avecMessage("/admin/packs", "ok", "Pack supprimé. Ses articles restent en vente."));
+}
+
+/** Un article de plus dans un pack : en vente à un prix, et sans option à choisir (il part au panier d'un geste). */
+export async function ajouterAuPack(form: FormData) {
+  await exigerAdmin();
+  const packId = id(form, "pack");
+  const produitId = id(form, "produit");
+  if (!packId || !produitId) return;
+  const recherche = texte(form, "q").slice(0, 60);
+  const [pack, produit] = await Promise.all([
+    prisma.pack.findUnique({ where: { id: packId }, select: { lignes: { select: { produitId: true, ordre: true } } } }),
+    prisma.produit.findUnique({ where: { id: produitId }, select: { nom: true, prix: true, options: true } }),
+  ]);
+  if (!pack) redirect(avecMessage("/admin/packs", "erreur", "Ce pack n'existe plus."));
+  if (!produit) redirect(versLePack(packId, "erreur", "Cet article n'existe plus.", recherche));
+  const refus = refusDansUnPack({ prix: produit.prix, aDesOptions: lireGroupes(produit.options).length > 0 });
+  if (refus) redirect(versLePack(packId, "erreur", refus, recherche));
+  if (pack.lignes.some((l) => l.produitId === produitId)) redirect(versLePack(packId, "erreur", `« ${produit.nom} » est déjà dans ce pack : change sa quantité.`, recherche));
+  if (pack.lignes.length >= ARTICLES_MAX_PAR_PACK) redirect(versLePack(packId, "erreur", `Un pack contient ${ARTICLES_MAX_PAR_PACK} articles différents au plus.`, recherche));
+  try {
+    await prisma.lignePack.create({ data: { packId, produitId, quantite: 1, ordre: Math.max(0, ...pack.lignes.map((l) => l.ordre)) + 1 } });
+  } catch (e) {
+    // Deux ajouts au même instant : l'article vient d'entrer dans le pack.
+    if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
+  }
+  redirect(versLePack(packId, "ok", `« ${produit.nom} » ajouté au pack.`, recherche));
+}
+
+export async function changerLigneDuPack(form: FormData) {
+  await exigerAdmin();
+  const packId = id(form, "pack");
+  const ligneId = id(form, "ligne");
+  if (!packId || !ligneId) return;
+  const quantite = quantiteDansUnPack(texte(form, "quantite"));
+  if (quantite === null) redirect(versLePack(packId, "erreur", "Quantité : un nombre de 1 à 20."));
+  // La ligne doit être celle de ce pack : l'identifiant seul ne suffit pas.
+  await prisma.lignePack.updateMany({ where: { id: ligneId, packId }, data: { quantite } });
+  redirect(versLePack(packId, "ok", "Quantité enregistrée."));
+}
+
+export async function retirerDuPack(form: FormData) {
+  await exigerAdmin();
+  const packId = id(form, "pack");
+  const ligneId = id(form, "ligne");
+  if (!packId || !ligneId) return;
+  await prisma.lignePack.deleteMany({ where: { id: ligneId, packId } });
+  redirect(versLePack(packId, "ok", "Article retiré du pack."));
 }

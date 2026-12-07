@@ -31,6 +31,8 @@ export const libelleChoix = (libelle: string, langue: Langue) => traduire("choix
 export const nomVille = (nom: string, langue: Langue) => traduire("villes", nom, langue);
 export const nomTarif = (nom: string, langue: Langue) => traduire("tarifs", nom, langue);
 export const sujetPhoto = (sujet: string, langue: Langue) => traduire("sujets", sujet, langue);
+/** Le nom ou la description d'un pack tout prêt de départ ; un pack que le gérant a écrit lui-même reste tel quel. */
+export const textePack = (texte: string, langue: Langue) => traduire("packs", texte, langue);
 
 /** « : » entre une option et son choix — avec une espace devant en français seulement. */
 export const deuxPointsDe = (langue: Langue) => (langue === "fr" ? " : " : ": ");

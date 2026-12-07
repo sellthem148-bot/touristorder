@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { CalendarClock, ChevronRight, Clock, MapPin, Star, Wallet, type LucideIcon } from "lucide-react";
+import { CalendarClock, ChevronRight, Clock, MapPin, ShoppingBasket, Star, Wallet, type LucideIcon } from "lucide-react";
 import { RailProduits } from "@/components/CarteProduit";
+import { RailPacks } from "@/components/Packs";
+import { packsProposes } from "@/lib/packs-lecture";
 import { rangDansLaCascade } from "@/lib/cascade";
 import { Apparition } from "@/components/Apparition";
 import { IconeRayon } from "@/components/IconeRayon";
@@ -70,7 +72,7 @@ const ARTICLES_PAR_RANGEE = 6;
 
 export default async function Accueil() {
   const { langue, t, ts, lien } = await traduction();
-  const [rayons, populaires, reglages] = await Promise.all([vitrine(ARTICLES_PAR_RANGEE, langue), misEnAvant(ARTICLES_PAR_RANGEE + 2, langue), reglagesPublics()]);
+  const [rayons, populaires, reglages, packs] = await Promise.all([vitrine(ARTICLES_PAR_RANGEE, langue), misEnAvant(ARTICLES_PAR_RANGEE + 2, langue), reglagesPublics(), packsProposes(langue)]);
   const a = t.accueil;
   // Le message d'accueil du gérant ; tant qu'il a gardé celui de départ, le client le lit dans sa langue.
   const messageAccueil = reglages.messageAccueil === MESSAGE_ACCUEIL_PAR_DEFAUT ? a.messageParDefaut : reglages.messageAccueil;
@@ -240,6 +242,22 @@ export default async function Accueil() {
             </section>
 
             <div className="min-w-0 space-y-10 sm:space-y-12">
+              {/* Les packs tout prêts du gérant (« Pack arrivée »…) : une sélection mise au panier d'un geste. */}
+              {packs.length > 0 && (
+                <Apparition>
+                  <section id="packs" aria-labelledby="titre-packs" className="scroll-mt-24 space-y-3.5">
+                    <div>
+                      <h2 id="titre-packs" className="flex items-center gap-2.5 text-xl font-bold nuit:text-white sm:text-2xl">
+                        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-soleil/25 text-amber-900 nuit:bg-soleil nuit:text-encre"><ShoppingBasket className="h-[17px] w-[17px]" strokeWidth={1.8} /></span>
+                        {t.packs.titre}
+                      </h2>
+                      <p className="mt-1 text-sm text-slate-600 nuit:text-slate-300">{t.packs.sousTitre}</p>
+                    </div>
+                    <RailPacks packs={packs} />
+                  </section>
+                </Apparition>
+              )}
+
               {/* Plus bas dans la page, chaque bloc monte en fondu quand il arrive à l'écran (`Apparition`). */}
               {populaires.length > 0 && (
                 <Apparition>

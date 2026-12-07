@@ -34,7 +34,7 @@ const photosCoincees = (p) =>
   p.evaluate(() => [...document.querySelectorAll("img.photo")].filter((i) => i.getClientRects().length > 0 && i.complete && i.naturalWidth > 0 && getComputedStyle(i).opacity === "0").length);
 /** Les éléments à l'écran encore transparents (une tuile ou une photo qui n'est pas encore arrivée). */
 const transparentsALEcran = (p) =>
-  p.evaluate(() => [...document.querySelectorAll("main article")].filter((a) => { const r = a.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && Number(getComputedStyle(a).opacity) < 1; }).length);
+  p.evaluate(() => [...document.querySelectorAll("main article:not([data-pack])")].filter((a) => { const r = a.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && Number(getComputedStyle(a).opacity) < 1; }).length);
 /** L'en-tête : sa hauteur, où sont le logo, la recherche et les boutons, et la hauteur de la page. */
 const mesurerEnTete = (p) =>
   p.evaluate(() => {
@@ -202,8 +202,8 @@ try {
     // 5 bis. Une longue liste (un sous-rayon entier) : les tuiles plus bas arrivent rangée par rangée
     await p.goto(BASE + prefixe + "/categorie/cremerie-oeufs?s=yaourts", { waitUntil: "networkidle" });
     await pause(p, 900);
-    const tuilesDeLaListe = await p.locator("main article").count();
-    const tuilesEnAttente = await p.locator("main article.a-venir").count();
+    const tuilesDeLaListe = await p.locator("main article:not([data-pack])").count();
+    const tuilesEnAttente = await p.locator("main article:not([data-pack]).a-venir").count();
     verifier(tuilesDeLaListe > 30 && tuilesEnAttente > 10, `${langue} — longue liste : ${tuilesDeLaListe} tuiles, dont ${tuilesEnAttente} plus bas qui attendent`);
     verifier((await transparentsALEcran(p)) === 0, `${langue} — longue liste : tout ce qui est à l'écran est visible`);
     await coupDePouce(p, 780);
@@ -300,10 +300,10 @@ try {
   await pause(c, 400);
   verifier((await enAttente(c)) === 0, "moins d'animations : dans une longue liste, aucune tuile n'attend");
   // Le « + » d'une carte, par son nom : dans la carte à la manière de Wolt il vient AVANT le bouton du nom.
-  await c.locator("main article").first().getByRole("button", { name: /^Ajouter/ }).click();
+  await c.locator("main article:not([data-pack])").first().getByRole("button", { name: /^Ajouter/ }).click();
   await pause(c, 150);
   verifier((await c.locator("[data-envol]").count()) === 0, "moins d'animations : pas d'envol vers le panier");
-  await c.locator("main article h3 button").first().click();
+  await c.locator("main article:not([data-pack]) h3 button").first().click();
   await c.locator("dialog.fiche[open]").waitFor();
   await c.keyboard.press("Escape");
   await pause(c, 80);
@@ -316,7 +316,7 @@ try {
   await s.goto(BASE + "/categorie/cremerie-oeufs", { waitUntil: "load" });
   await pause(s, 1500);
   verifier((await enAttente(s)) === 0, "sans JavaScript : aucun bloc n'est caché");
-  const opacites = await s.locator("main article").evaluateAll((l) => l.filter((a) => a.offsetParent !== null).map((a) => Number(getComputedStyle(a).opacity)));
+  const opacites = await s.locator("main article:not([data-pack])").evaluateAll((l) => l.filter((a) => a.offsetParent !== null).map((a) => Number(getComputedStyle(a).opacity)));
   verifier(opacites.length > 20 && opacites.every((o) => o === 1), `sans JavaScript : les ${opacites.length} tuiles sont visibles`);
   await s.goto(BASE + "/categorie/cremerie-oeufs", { waitUntil: "load" });
   await s.evaluate(() => scrollTo(0, 1400));
@@ -325,11 +325,13 @@ try {
   verifier(sansJs.entete === 113 && sansJs.collee === 113, `sans JavaScript : l'en-tête reste au large (${sansJs.entete} px) et la rangée des sous-rayons se colle juste dessous`);
   await s.goto(BASE + "/categorie/cremerie-oeufs?s=yaourts", { waitUntil: "load" });
   await pause(s, 1200);
-  const liste = await s.locator("main article").evaluateAll((l) => l.map((a) => Number(getComputedStyle(a).opacity)));
+  const liste = await s.locator("main article:not([data-pack])").evaluateAll((l) => l.map((a) => Number(getComputedStyle(a).opacity)));
   verifier(liste.length > 30 && liste.every((o) => o === 1), `sans JavaScript : dans une longue liste, les ${liste.length} tuiles sont visibles`);
   await s.goto(BASE + "/categorie/fruits-legumes", { waitUntil: "load" });
   await pause(s, 800);
-  const photos = await s.locator("img.photo").evaluateAll((l) => l.filter((i) => i.getClientRects().length > 0).map((i) => [i.dataset.chargee ?? "", getComputedStyle(i).opacity]));
+  // Toutes les images d'articles : les photos du site (`img.photo`) comme celles qui les remplacent depuis le
+  // 29 novembre (la photo de Wolt passe devant la photo libre : ce rayon n'a alors plus aucune `img.photo`).
+  const photos = await s.locator("main article:not([data-pack]) img").evaluateAll((l) => l.filter((i) => i.getClientRects().length > 0).map((i) => [i.dataset.chargee ?? "", getComputedStyle(i).opacity]));
   verifier(photos.length > 0 && photos.every(([etat, o]) => etat === "" && o === "1"), `sans JavaScript : les ${photos.length} photos s'affichent comme de simples images`);
   await sans.close();
 
@@ -340,7 +342,7 @@ try {
   await pause(ordi, 1300);
   const ordiLarge = await mesurerEnTete(ordi);
   verifier(ordiLarge.hauteur === 83 && ordiLarge.nomVisible && ordiLarge.recherche.x - ordiLarge.logo.fin > 100, `ordinateur : en haut de page l'en-tête est plus haut (${ordiLarge.hauteur} px), le nom entre le logo et la recherche`);
-  const carte = ordi.locator("main article").first();
+  const carte = ordi.locator("main article:not([data-pack])").first();
   const repos = await carte.boundingBox();
   await carte.hover({ position: { x: 20, y: 150 } });
   await pause(ordi, 350);
@@ -360,7 +362,7 @@ try {
   // 11. Sur ordinateur, depuis la fiche d'un article : elle se referme, puis l'article file vers le panier de l'en-tête
   await ordi.goto(BASE + "/categorie/fruits-legumes", { waitUntil: "networkidle" });
   await pause(ordi, 900);
-  await ordi.locator("main article h3 button").first().click();
+  await ordi.locator("main article:not([data-pack]) h3 button").first().click();
   await ordi.locator("dialog.fiche[open]").waitFor();
   await pause(ordi, 500);
   await ordi.locator("dialog.fiche[open] button.bouton").click();

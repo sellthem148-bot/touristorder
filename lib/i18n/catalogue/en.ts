@@ -2923,6 +2923,15 @@ const en: TraductionsCatalogue = {
     "Tomates cerises": "Cherry tomatoes",
     "Œufs": "Eggs",
   },
+  // Les packs tout prêts de départ (prisma/packs-1207.ts) : leurs noms et leurs descriptions
+  packs: {
+    "Pack arrivée": "Arrival pack",
+    "Pack petit-déjeuner": "Breakfast pack",
+    "Pack apéro": "Drinks & snacks pack",
+    "L'essentiel pour le premier soir et le petit-déjeuner du lendemain.": "The essentials for your first evening and the next morning's breakfast.",
+    "De quoi bien commencer la journée.": "Everything for a good start to the day.",
+    "Boissons et grignotage pour la soirée.": "Drinks and snacks for the evening.",
+  },
 };
 
 export default en;

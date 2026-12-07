@@ -21,6 +21,11 @@ export function ApercuSurCarte({ repere, epuise = false }: { repere: Repere; epu
   );
 }
 
+/** Dans un pack tout prêt (components/Packs.tsx) : la petite image d'un de ses articles, recadrée comme sur sa carte. */
+export function ApercuEnVignette({ repere }: { repere: Repere }) {
+  return <img data-repere="vignette" src={repere.photo} alt="" loading="lazy" className="h-full w-full bg-white object-cover" />;
+}
+
 /** En tête de la fiche d'un article : la photo de Wolt entière ; pour le gérant, le chemin le plus court pour en poser une autre. */
 export function ApercuSurFiche({ repere, id, nom }: { repere: Repere; id: string; nom: string }) {
   return (

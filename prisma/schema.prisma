@@ -52,6 +52,8 @@ model Produit {
   prixIndicatif Int?
 
   lignes      LigneCommande[]
+  // Les packs tout prêts où cet article figure (voir Pack).
+  packs       LignePack[]
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
@@ -64,6 +66,35 @@ enum StatutCommande {
   EN_LIVRAISON
   LIVREE
   ANNULEE
+}
+
+// Un pack tout prêt (« Pack arrivée »…) : une sélection d'articles que le client met au panier d'un geste.
+// Ce n'est qu'un RACCOURCI : ses articles arrivent au panier comme des lignes ordinaires, à leur prix du
+// moment. Un pack n'a ni prix à lui ni remise, et une commande n'en garde aucune trace (lib/packs.ts).
+model Pack {
+  id          String      @id @default(cuid())
+  nom         String
+  description String      @default("")
+  ordre       Int         @default(0)
+  actif       Boolean     @default(true)
+  lignes      LignePack[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+// Un article d'un pack, et combien. Un article supprimé quitte ses packs ; masqué ou épuisé, il n'y est
+// simplement plus proposé tant qu'il le reste.
+model LignePack {
+  id        String  @id @default(cuid())
+  packId    String
+  pack      Pack    @relation(fields: [packId], references: [id], onDelete: Cascade)
+  produitId String
+  produit   Produit @relation(fields: [produitId], references: [id], onDelete: Cascade)
+  quantite  Int     @default(1)
+  ordre     Int     @default(0)
+
+  @@unique([packId, produitId])
+  @@index([produitId])
 }
 
 model Commande {

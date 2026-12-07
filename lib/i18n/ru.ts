@@ -432,6 +432,16 @@ const ru: Dictionnaire = {
     villesLivrees: "Города доставки",
   },
 
+  // Les packs tout prêts de l'accueil : une sélection d'articles mise au panier d'un geste.
+  packs: {
+    titre: "Готовые наборы",
+    sousTitre: "Всё необходимое для отдыха — в корзину одним нажатием.",
+    ajouter: "Добавить набор · {prix}",
+    ajoute: "Набор добавлен в корзину",
+    contenu: "В этом наборе",
+    libre: "В корзине вы сможете изменить количество или убрать товар.",
+  },
+
   introuvable: {
     metaTitre: "Страница не найдена",
     surtitre: "Ошибка 404",

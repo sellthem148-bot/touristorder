@@ -18,7 +18,7 @@ import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { createClient } from "@supabase/supabase-js";
 import { accesSupabase, adresseDirecte, BUCKET_PHOTOS } from "../lib/adresses-base";
-import { allegerLaCremerie, allegerLesBoissons, remettreEnVenteRedBullEtMonster, remettreEnVenteLesRayons, retirerLesIntrouvables, supprimerLesIntrouvables, supprimerLesAbsentsDeWolt, masquerCeQuiManque, remettreEnVenteCeQuiAUnePhoto, montrerLesPhotosDeWoltATous, retirerLaViandeFraiche, retirerLePoissonFraisEtSurgele, retirerLesSurgeles, renommerLesSurgeles, appliquerLaGrilleDesZones, corrigerLaGrilleDesZones, ajouterLesRuesDIrYamim, poserLesLimitesDIrYamim, ajouterKiryatNordau, ajouterGivatHaIrusim, ajouterLaZoneIndustrielle, creerLePartenaireDuFlyer, appliquerLeReleveDePrix, remplacerLesArticles, installerLaListeDuGerant, installerLaListeDynamica, installerLesArticlesWolt, installerLesPhotosFrais, mettreEnVenteLaListe, remplirLaBase, mettreLesReglagesANiveau, retirerLaViande } from "./remplissage";
+import { allegerLaCremerie, allegerLesBoissons, remettreEnVenteRedBullEtMonster, remettreEnVenteLesRayons, retirerLesIntrouvables, supprimerLesIntrouvables, supprimerLesAbsentsDeWolt, masquerCeQuiManque, remettreEnVenteCeQuiAUnePhoto, montrerLesPhotosDeWoltATous, retirerLaViandeFraiche, retirerLePoissonFraisEtSurgele, retirerLesSurgeles, renommerLesSurgeles, appliquerLaGrilleDesZones, corrigerLaGrilleDesZones, ajouterLesRuesDIrYamim, poserLesLimitesDIrYamim, ajouterKiryatNordau, ajouterGivatHaIrusim, ajouterLaZoneIndustrielle, creerLePartenaireDuFlyer, installerLesPacksDeDepart, appliquerLeReleveDePrix, remplacerLesArticles, installerLaListeDuGerant, installerLaListeDynamica, installerLesArticlesWolt, installerLesPhotosFrais, mettreEnVenteLaListe, remplirLaBase, mettreLesReglagesANiveau, retirerLaViande } from "./remplissage";
 
 const dire = (m: string) => console.log(`[base] ${m}`);
 
@@ -142,6 +142,8 @@ async function main() {
     dire(await ajouterLaZoneIndustrielle(prisma));
     // « Savoir d'où viennent les clients » (7 décembre) : le QR du flyer porte déjà « ?via=flyer » — son partenaire.
     dire(await creerLePartenaireDuFlyer(prisma));
+    // « Fais le 4 » (7 décembre) : trois packs tout prêts pour commencer, faits d'articles en vente — s'il n'en a aucun.
+    dire(await installerLesPacksDeDepart(prisma));
     // 4. Les réglages restés à une ancienne valeur par défaut (jamais ceux que le gérant a modifiés).
     dire(await mettreLesReglagesANiveau(prisma));
   } finally {

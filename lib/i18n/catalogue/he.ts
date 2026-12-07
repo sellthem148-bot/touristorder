@@ -2942,6 +2942,15 @@ const he: TraductionsCatalogue = {
     "Tomates cerises": "עגבניות שרי",
     "Œufs": "ביצים",
   },
+  // Les packs tout prêts de départ (prisma/packs-1207.ts) : leurs noms et leurs descriptions
+  packs: {
+    "Pack arrivée": "חבילת הגעה",
+    "Pack petit-déjeuner": "חבילת ארוחת בוקר",
+    "Pack apéro": "חבילת משקאות ונשנושים",
+    "L'essentiel pour le premier soir et le petit-déjeuner du lendemain.": "כל מה שצריך לערב הראשון ולארוחת הבוקר שלמחרת.",
+    "De quoi bien commencer la journée.": "כל מה שצריך כדי לפתוח את היום.",
+    "Boissons et grignotage pour la soirée.": "משקאות ונשנושים לערב.",
+  },
 };
 
 export default he;

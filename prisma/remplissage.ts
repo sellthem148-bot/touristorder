@@ -5,7 +5,9 @@ import { Prisma, type PrismaClient } from "@prisma/client";
 import { DOSSIER_PHOTOS_FRAIS } from "../lib/credits-photos";
 import { PHOTOS_FRAIS } from "./photos-frais";
 import { slugDe } from "../lib/slug";
-import { lireOptionsSaisies } from "../lib/options";
+import { lireGroupes, lireOptionsSaisies } from "../lib/options";
+import { ARTICLES_MIN_POUR_PROPOSER } from "../lib/packs";
+import { CLE_PACKS_DE_DEPART, PACKS_DE_DEPART } from "./packs-1207";
 import { CATALOGUE, CATEGORIES, PLAGES_EXEMPLE, VILLES_EXEMPLE } from "./catalogue";
 import { CLE_CORRECTION_DE_LA_GRILLE, CLE_GRILLE_DES_ZONES, QUARTIER_IR_YAMIM, ZONES_CORRIGEES, supplementsDeLaGrille } from "./zones-1123";
 import { CLE_RUES_D_IR_YAMIM, RUES_D_IR_YAMIM, reperesAvec } from "./rues-ir-yamim-1124";
@@ -740,6 +742,44 @@ export async function creerLePartenaireDuFlyer(prisma: PrismaClient): Promise<st
     noterOperation(prisma, CLE_PARTENAIRE_DU_FLYER),
   ]);
   return existe ? "Partenaire du flyer : un partenaire porte déjà ce lien, rien de changé." : "Partenaire du flyer : créé (« Flyer », lien ?via=flyer).";
+}
+
+/**
+ * « Fais le 4 » (le gérant, 7 décembre 2026) : des packs tout prêts, qu'on met au panier d'un geste. Trois
+ * propositions (prisma/packs-1207.ts) sont installées une seule fois, et seulement s'il n'a encore aucun pack :
+ * chacune avec ceux de ses articles qui sont en vente ce jour-là (reconnus à leur nom, sans option à choisir),
+ * et seulement s'il lui en reste assez pour être un pack. Ensuite tout est à lui, page « Packs ».
+ */
+export async function installerLesPacksDeDepart(prisma: PrismaClient): Promise<string> {
+  const faite = await operationFaite(prisma, CLE_PACKS_DE_DEPART);
+  if (faite === null) return "Packs de départ : réglages pas encore créés, rien de changé.";
+  if (faite) return "Packs de départ : déjà installés une fois, rien de changé.";
+  if ((await prisma.pack.count()) > 0) {
+    await noterOperation(prisma, CLE_PACKS_DE_DEPART);
+    return "Packs de départ : le gérant a déjà ses packs, rien d'ajouté.";
+  }
+  const noms = [...new Set(PACKS_DE_DEPART.flatMap((p) => p.articles.map(([nom]) => nom)))];
+  const enVente = await prisma.produit.findMany({
+    where: { nom: { in: noms }, actif: true, prix: { gt: 0 }, categorie: { active: true } },
+    orderBy: [{ ordre: "asc" }, { id: "asc" }],
+    select: { id: true, nom: true, options: true },
+  });
+  // Un nom, un article : le premier du catalogue ; un article à options ne se met pas au panier d'un geste.
+  const parNom = new Map<string, string>();
+  for (const p of enVente) if (!parNom.has(p.nom) && lireGroupes(p.options).length === 0) parNom.set(p.nom, p.id);
+  const aCreer = PACKS_DE_DEPART.map((pack, i) => ({
+    nom: pack.nom,
+    description: pack.description,
+    ordre: i + 1,
+    lignes: pack.articles.flatMap(([nom, quantite], j) => (parNom.has(nom) ? [{ produitId: parNom.get(nom)!, quantite, ordre: j + 1 }] : [])),
+  })).filter((pack) => pack.lignes.length >= ARTICLES_MIN_POUR_PROPOSER);
+  await prisma.$transaction([
+    ...aCreer.map((pack) => prisma.pack.create({ data: { nom: pack.nom, description: pack.description, ordre: pack.ordre, lignes: { create: pack.lignes } } })),
+    noterOperation(prisma, CLE_PACKS_DE_DEPART),
+  ]);
+  return aCreer.length === 0
+    ? "Packs de départ : aucun de leurs articles n'est en vente, rien de créé."
+    : `Packs de départ : ${aCreer.map((p) => `« ${p.nom} » (${p.lignes.length} articles)`).join(", ")}.`;
 }
 
 /**
