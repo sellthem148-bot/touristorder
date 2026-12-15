@@ -53,7 +53,7 @@ const es: Dictionnaire = {
   accueil: {
     surtitre: "Entrega a domicilio en Israel",
     titre: "Sus compras, entregadas en su alojamiento esa misma noche.",
-    messageParDefaut: "Haga su pedido cuando quiera y se lo entregamos por la noche en su alojamiento: un cargador olvidado, pañales, un traje de baño, compras del supermercado…",
+    messageParDefaut: "Haga su pedido cuando quiera y se lo entregamos por la noche en su alojamiento: compras del supermercado, bebidas, productos frescos, un cargador olvidado…",
     ferme: "Los pedidos están cerrados por el momento, pero puede ir preparando su carrito.",
     voirRayons: "Ver las secciones",
     commentCaMarche: "Cómo funciona",
@@ -72,7 +72,7 @@ const es: Dictionnaire = {
     plusDemandes: "Los más pedidos",
     commentTitre: "¿Cómo funciona?",
     etapes: [
-      { titre: "Usted elige", texte: "Compras del supermercado, productos para bebés, un cargador olvidado, farmacia: todo se pide aquí." },
+      { titre: "Usted elige", texte: "Compras del supermercado, bebidas, productos frescos, pan, un cargador olvidado: todo se pide aquí." },
       { titre: "Usted paga", texte: "Al hacer el pedido, con Bit, PayBox o transferencia: le enviamos los datos de pago por WhatsApp." },
       { titre: "Se lo entregamos", texte: "Hacemos sus compras durante el día y se las entregamos por la noche, en su alojamiento o en su hotel." },
     ],

@@ -15,7 +15,7 @@ const fr = {
     },
     titre: "{site} — vos courses livrées à votre logement en Israël",
     description:
-      "Courses, produits pour bébé, hygiène, chargeurs et oublis de vacances : commandez en français, nous vous livrons le soir à votre logement ou à votre hôtel, à Netanya et dans les villes voisines.",
+      "Courses, boissons, produits frais, pain, chargeurs et oublis de vacances : commandez en français, nous vous livrons le soir à votre logement ou à votre hôtel, à Netanya et dans les villes voisines.",
   },
 
   erreurs: {

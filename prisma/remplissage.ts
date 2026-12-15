@@ -1,6 +1,6 @@
 // Le remplissage de la base, partagé par `npm run seed` (prisma/seed.ts) et par la préparation
 // automatique de la production (prisma/preparer.ts).
-import { ANCIEN_MESSAGE_ACCUEIL, ANCIENS_PAIEMENTS, MESSAGE_ACCUEIL_PAR_DEFAUT, PAIEMENTS_PAR_DEFAUT } from "../lib/marque";
+import { ANCIENS_MESSAGES_ACCUEIL, ANCIENS_PAIEMENTS, MESSAGE_ACCUEIL_PAR_DEFAUT, PAIEMENTS_PAR_DEFAUT } from "../lib/marque";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { DOSSIER_PHOTOS_FRAIS } from "../lib/credits-photos";
 import { PHOTOS_FRAIS } from "./photos-frais";
@@ -990,7 +990,7 @@ export async function mettreLesReglagesANiveau(prisma: PrismaClient): Promise<st
   // Le numéro WhatsApp donné par le gérant : seulement si le champ est encore vide.
   if (r.whatsapp.trim() === "") data.whatsapp = WHATSAPP_DU_GERANT;
   if (r.paiements.length === ANCIENS_PAIEMENTS.length && r.paiements.every((p, i) => p === ANCIENS_PAIEMENTS[i])) data.paiements = PAIEMENTS_PAR_DEFAUT;
-  if (r.messageAccueil === ANCIEN_MESSAGE_ACCUEIL) data.messageAccueil = MESSAGE_ACCUEIL_PAR_DEFAUT;
+  if (ANCIENS_MESSAGES_ACCUEIL.includes(r.messageAccueil)) data.messageAccueil = MESSAGE_ACCUEIL_PAR_DEFAUT;
   const changes = Object.keys(data);
   if (changes.length > 0) await prisma.reglages.update({ where: { id: 1 }, data });
 

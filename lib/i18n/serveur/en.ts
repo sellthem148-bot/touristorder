@@ -12,7 +12,7 @@ const en: DictionnaireServeur = {
     },
     titre: "{site} — groceries delivered to your door in Israel",
     description:
-      "Groceries, baby products, toiletries, chargers and the holiday essentials you forgot: order online and we deliver in the evening to your rental or hotel, in Netanya and nearby cities.",
+      "Groceries, drinks, fresh food, bread, chargers and the holiday essentials you forgot: order online and we deliver in the evening to your rental or hotel, in Netanya and nearby cities.",
   },
 
   erreurs: {

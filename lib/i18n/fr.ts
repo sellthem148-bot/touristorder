@@ -58,7 +58,7 @@ const fr = {
     surtitre: "Livraison à domicile · Service en français",
     titre: "Vos courses livrées à votre logement, le soir même.",
     // Le message d'accueil d'un site neuf (affiché traduit tant que le gérant ne l'a pas réécrit).
-    messageParDefaut: "Commandez quand vous voulez, nous vous livrons le soir à votre logement : chargeur oublié, couches, maillot, courses…",
+    messageParDefaut: "Commandez quand vous voulez, nous vous livrons le soir à votre logement : courses, boissons, produits frais, chargeur oublié…",
     ferme: "Les commandes sont fermées pour le moment — vous pouvez quand même préparer votre panier.",
     voirRayons: "Voir les rayons",
     commentCaMarche: "Comment ça marche",
@@ -77,7 +77,7 @@ const fr = {
     plusDemandes: "Les plus demandés",
     commentTitre: "Comment ça marche ?",
     etapes: [
-      { titre: "Vous choisissez", texte: "Courses, produits pour bébé, chargeur oublié, pharmacie : tout se commande ici, en français." },
+      { titre: "Vous choisissez", texte: "Courses, boissons, produits frais, pain, chargeur oublié : tout se commande ici, en français." },
       { titre: "Vous réglez", texte: "À la commande, par Bit, PayBox ou virement : nous vous envoyons les coordonnées de paiement sur WhatsApp." },
       { titre: "Nous vous livrons", texte: "Nous faisons vos achats dans la journée et vous livrons le soir, à votre logement ou à votre hôtel." },
     ],

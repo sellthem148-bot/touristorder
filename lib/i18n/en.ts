@@ -55,7 +55,7 @@ const en: Dictionnaire = {
     surtitre: "Home delivery in Israel · Service in English",
     titre: "Your groceries delivered to your door, the same evening.",
     // Le message d'accueil d'un site neuf (affiché traduit tant que le gérant ne l'a pas réécrit).
-    messageParDefaut: "Order whenever you like and we'll deliver in the evening to where you're staying: a forgotten charger, diapers, a swimsuit, groceries…",
+    messageParDefaut: "Order whenever you like and we'll deliver in the evening to where you're staying: groceries, drinks, fresh food, a forgotten charger…",
     ferme: "Orders are closed for the moment — you can still prepare your cart.",
     voirRayons: "Browse categories",
     commentCaMarche: "How it works",
@@ -74,7 +74,7 @@ const en: Dictionnaire = {
     plusDemandes: "Most popular",
     commentTitre: "How does it work?",
     etapes: [
-      { titre: "You choose", texte: "Groceries, baby products, a forgotten charger, pharmacy items: order it all right here." },
+      { titre: "You choose", texte: "Groceries, drinks, fresh food, bread, a forgotten charger: order it all right here." },
       { titre: "You pay", texte: "When you order, by Bit, PayBox or bank transfer: we send you the payment details on WhatsApp." },
       { titre: "We deliver", texte: "We do your shopping during the day and deliver in the evening, to your rental or hotel." },
     ],

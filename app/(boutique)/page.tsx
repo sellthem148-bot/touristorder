@@ -14,7 +14,7 @@ import { reglagesPublics } from "@/lib/reglages";
 import { communesLivrees } from "@/lib/zones";
 import { amplitudeDesCreneaux } from "@/lib/creneaux";
 import { joursOuverts } from "@/lib/livraisons";
-import { ADRESSE_DU_SITE, MESSAGE_ACCUEIL_PAR_DEFAUT, NOM_DU_SITE } from "@/lib/marque";
+import { ADRESSE_DU_SITE, NOM_DU_SITE, estUnMessageDeDepart } from "@/lib/marque";
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import { adressesParLangue, compter, heureLisible, lienPour, remplir, type Langue } from "@/lib/langues";
@@ -75,7 +75,7 @@ export default async function Accueil() {
   const [rayons, populaires, reglages, packs] = await Promise.all([vitrine(ARTICLES_PAR_RANGEE, langue), misEnAvant(ARTICLES_PAR_RANGEE + 2, langue), reglagesPublics(), packsProposes(langue)]);
   const a = t.accueil;
   // Le message d'accueil du gérant ; tant qu'il a gardé celui de départ, le client le lit dans sa langue.
-  const messageAccueil = reglages.messageAccueil === MESSAGE_ACCUEIL_PAR_DEFAUT ? a.messageParDefaut : reglages.messageAccueil;
+  const messageAccueil = estUnMessageDeDepart(reglages.messageAccueil) ? a.messageParDefaut : reglages.messageAccueil;
   const amplitude = amplitudeDesCreneaux(reglages.creneaux, langue);
   // La prochaine livraison possible : le premier créneau qui n'est ni passé ni complet.
   const prochaine = (await joursOuverts(reglages))[0];
