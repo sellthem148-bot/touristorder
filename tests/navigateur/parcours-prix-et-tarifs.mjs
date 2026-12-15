@@ -163,7 +163,8 @@ try {
   verifier((await client.getByText("Frais de service", { exact: true }).count()) === 0, "suivi : plus de ligne séparée");
   verifier(espaces(await client.locator("main").innerText()).includes("65,00"), "suivi : service + livraison = 15 + 50 = 65,00");
   await client.goto(BASE + "/");
-  verifier(espaces(await client.locator("main").innerText()).includes("Service + livraison"), "accueil : « Service + livraison »");
+  // L'accueil n'annonce plus les frais (décision du gérant, 24 novembre 2026) : même regroupés, ils ne se lisent qu'au panier.
+  verifier(!/Service \+ livraison|Frais de livraison|livraison comprise/.test(espaces(await client.locator("main").innerText())), "accueil : aucun frais annoncé, même regroupés (ils se lisent au panier)");
   await admin.goto(BASE + "/admin/reglages");
   await admin.getByText("Afficher « Frais de service (livraison comprise) »").click();
   await admin.getByRole("button", { name: "Enregistrer" }).click();

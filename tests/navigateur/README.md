@@ -42,5 +42,6 @@ node tests/navigateur/menu-gerant.mjs               # le menu du gérant : aucun
 ```
 
 Variables : `BASE_URL` (défaut http://localhost:3100), `ADMIN_PASSWORD` (défaut admin123).
+Base fraîche : `repere-wolt`, `parcours-zones` et `parcours-provenance` se lancent chacun sur un jeu de test remis à neuf — après `parcours-villes` (qui change les prix des villes) et les parcours qui commandent au nom de « Dana Levi », ils échouent sans que le site y soit pour rien. Un parcours interrompu en plein milieu peut aussi laisser un réglage coché (« frais regroupés ») : remettre la base à neuf avant de conclure à une panne.
 Les parcours qui choisissent « Demain » (client et admin, prix et tarifs) ne se lancent ni un jeudi ni un vendredi : il choisit
 « Demain » comme jour de semaine ordinaire et un « Vendredi » plus loin pour le week-end.
