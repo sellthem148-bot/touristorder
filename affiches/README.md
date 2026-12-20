@@ -4,7 +4,7 @@ Ce dossier garde les documents à imprimer de Tourist Order, pour que n'importe 
 
 ## Le flyer (le document de référence)
 
-`flyer/` — le flyer A5 du gérant : **c'est le design qu'il a choisi.** Deux pages : la première en français, la seconde en anglais. Il porte le logo de l'agence partenaire, Elite Home Group, en haut à droite (« En partenariat avec »).
+`flyer/` — le flyer A5 du gérant : **c'est son document de référence.** Redessiné le 20 décembre 2026 aux couleurs du site (« mets le soleil en ligne et gère-moi le nouveau flyer en français et anglais ») : les photos à découvert en haut, fondues dans le jaune du logo, le titre à l'encre, une feuille crème, les rayons à leur couleur douce, le pied encre — les TEXTES sont ceux du flyer du 24 novembre, inchangés. Deux pages : la première en français, la seconde en anglais. Il porte le logo de l'agence partenaire, Elite Home Group, en haut à droite (« En partenariat avec »).
 
 ```bash
 node affiches/flyer/generer.mjs   # réécrit tous les fichiers de affiches/flyer/
@@ -34,7 +34,7 @@ Ce que le flyer annonce, et d'où cela vient sur le site :
 
 ## L'affiche A4 (autre format)
 
-`generer.mjs` → `sortie/affiche-elite-home-group.pdf` et `.png` : une affiche A4 d'une page, français et anglais ensemble, faite ici le 23 novembre avant de recevoir le flyer. Même marque, même logo partenaire, autre mise en page. À garder pour un mur ou une vitrine ; pour distribuer, c'est le flyer.
+`generer.mjs` → `sortie/affiche-elite-home-group.pdf` et `.png` : une affiche A4 d'une page, français et anglais ensemble, faite ici le 23 novembre avant de recevoir le flyer. Même marque, même logo partenaire, autre mise en page — elle garde le dessin d'avant le 20 décembre (fond encre) : la refaire aux couleurs « soleil » s'il s'en sert encore. À garder pour un mur ou une vitrine ; pour distribuer, c'est le flyer.
 
 ```bash
 node affiches/generer.mjs   # réécrit affiches/sortie/
