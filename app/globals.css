@@ -7,6 +7,21 @@
   --color-marque-fonce: #173ea8;
   --color-marque-clair: #eef3fe;
   --color-soleil: #f2b632;
+  /* Le même jaune pour un grand aplat (la bannière de l'accueil en « soleil »), et sous le doigt ou la souris. */
+  --color-soleil-clair: #f6c443;
+  --color-soleil-fonce: #e5a61c;
+  /*
+   * Ce qu'on TOUCHE pour commander — le « + » d'une carte, le panier de l'en-tête, « Voir le panier »,
+   * « Commander », tout `bouton` : sa couleur (`action`), celle de ce qui est écrit dessus (`sur-action`) et
+   * son ton sous le doigt (`action-fonce`). Encre et blanc au départ, donc dans l'espace gérant ; le fond
+   * « soleil » de la boutique les passe au jaune du logo, plus bas. Le compteur du panier, posé SUR un de
+   * ces boutons, prend la couleur inverse (`compteur`, `sur-compteur`).
+   */
+  --color-action: #0d1321;
+  --color-action-fonce: #27272a;
+  --color-sur-action: #ffffff;
+  --color-compteur: #f2b632;
+  --color-sur-compteur: #0d1321;
   --color-sable: #f6f5f1;
   --color-fond: #f7f7f6;
   --color-whatsapp: #1a8f4c;
@@ -58,6 +73,14 @@
   }
 }
 
+/*
+ * `soleil:` — ce qui change sous le fond « soleil » de la boutique (lib/fond.ts) et seulement là : la bannière
+ * jaune, les pastilles pleines, les tuiles de rayons à leur couleur, le prix à l'encre… L'espace gérant, qui
+ * n'a pas de `data-fond`, ne la voit jamais. Ce qui se touche pour commander ne passe pas par elle mais par
+ * les variables `action` (plus bas) : un seul endroit à changer.
+ */
+@custom-variant soleil (&:where([data-fond="soleil"] *));
+
 :root {
   color-scheme: light;
 }
@@ -87,6 +110,19 @@ html:has([data-fond="ivoire"]) {
 /* Le fond du site de Wolt : un gris presque blanc, sur lequel les cartes blanches se détachent par leur ombre. */
 html:has([data-fond="clair"]) {
   --color-fond: #f8f8f8;
+}
+/*
+ * « Soleil » (décision du gérant, 20 décembre 2026 : « mets le soleil en ligne ») : un fond crème, et le jaune
+ * du logo sur tout ce qu'on touche pour commander — l'encre du logo écrit dessus, le compteur du panier
+ * s'inverse. Posé sur `html` (comme le fond) : la pastille qui s'envole vers le panier est hors du cadre.
+ */
+html:has([data-fond="soleil"]) {
+  --color-fond: #fff6e0;
+  --color-action: var(--color-soleil);
+  --color-action-fonce: var(--color-soleil-fonce);
+  --color-sur-action: var(--color-encre);
+  --color-compteur: var(--color-encre);
+  --color-sur-compteur: #ffffff;
 }
 @media screen {
   html:has([data-fond="nuit"]) {
@@ -439,7 +475,7 @@ img.photo[data-chargee="oui"] {
 }
 
 @utility bouton {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-encre px-5 py-3 font-semibold text-white transition duration-150 hover:bg-slate-800 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100;
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-action px-5 py-3 font-semibold text-sur-action transition duration-150 hover:bg-action-fonce active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100;
 }
 
 @utility bouton-secondaire {

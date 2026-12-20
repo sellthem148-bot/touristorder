@@ -30,12 +30,19 @@ describe("couleurs des rayons", () => {
       expect(c.repere).toBe(`bg-${famille}-400`);
       // La zone d'image d'une carte sans photo : le ton le plus clair, l'icône du rayon en clair dessus.
       expect(c.zone).toBe(`bg-${famille}-50 text-${famille}-300`);
+      // Sous le fond « soleil », la tuile du rayon sur l'accueil est pleine, au ton doux de la pastille, et son
+      // icône dans un rond blanc — sur téléphone et tablette seulement (sur grand écran : une ligne de la colonne).
+      expect(c.tuile).toBe(`soleil:max-lg:bg-${famille}-100 soleil:max-lg:shadow-none`);
+      expect(c.rond).toBe("soleil:max-lg:bg-white");
     }
   });
 
   it("un rayon créé par le gérant garde le gris", () => {
     expect(couleurDuRayon("un-rayon-du-gerant").pastille).toBe("bg-slate-100 text-slate-700");
     expect(couleurDuRayon("un-rayon-du-gerant").bandeau).toBe("border-slate-200 bg-white");
+    // Sa tuile reste blanche sous « soleil » : pas de couleur inventée pour lui.
+    expect(couleurDuRayon("un-rayon-du-gerant").tuile).toBe("");
+    expect(couleurDuRayon("un-rayon-du-gerant").rond).toBe("");
   });
 });
 
@@ -43,8 +50,9 @@ describe("couleurs des rayons", () => {
 // produits » — le fond de la boutique se choisit dans lib/fond.ts, sans toucher à l'espace gérant.
 describe("fond de la boutique", () => {
   const css = readFileSync("app/globals.css", "utf8");
-  it("le fond choisi est l'un des trois que la feuille de style connaît", () => {
-    expect(["nuit", "ivoire", "clair"]).toContain(FOND_DE_LA_BOUTIQUE);
+  it("le fond choisi est l'un de ceux que la feuille de style connaît", () => {
+    expect(["nuit", "ivoire", "clair", "soleil"]).toContain(FOND_DE_LA_BOUTIQUE);
+    expect(css).toMatch(/html:has\(\[data-fond="soleil"\]\) \{\s*--color-fond: #fff6e0;/);
     // Depuis le 16 novembre (« le même site que Wolt ») : le gris presque blanc du site de Wolt.
     expect(css).toMatch(/html:has\(\[data-fond="clair"\]\) \{\s*--color-fond: #f8f8f8;/);
     expect(css).toMatch(/html:has\(\[data-fond="ivoire"\]\) \{\s*--color-fond: #faf5ec;/);

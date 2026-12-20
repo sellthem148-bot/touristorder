@@ -76,7 +76,7 @@ export default async function PageCategorie({ params, searchParams }: PageProps<
                   href={lien(`/categorie/${x.slug}`)}
                   aria-current={x.slug === slug && !choisi ? "page" : undefined}
                   className={`group flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-sm font-semibold transition ${
-                    x.slug === slug ? "bg-marque-clair text-encre nuit:bg-white" : "text-slate-700 hover:bg-slate-200/70 nuit:text-slate-300 nuit:hover:bg-white/10"
+                    x.slug === slug ? "bg-marque-clair text-encre nuit:bg-white soleil:bg-soleil/35" : "text-slate-700 hover:bg-slate-200/70 nuit:text-slate-300 nuit:hover:bg-white/10"
                   }`}
                 >
                   {/* Comme sur Wolt : une pastille ronde par rayon (son icône, à sa couleur), et le rayon ouvert sur un fond bleu très clair. */}
@@ -94,7 +94,7 @@ export default async function PageCategorie({ params, searchParams }: PageProps<
                           href={adresse(g.cle)}
                           aria-current={g.cle === choisi ? "page" : undefined}
                           className={`flex items-baseline gap-2 rounded-lg px-2 py-1.5 text-[13px] transition ${
-                            g.cle === choisi ? "bg-marque-clair font-semibold text-encre nuit:bg-white/15 nuit:text-white" : "text-slate-600 hover:bg-slate-200/70 hover:text-encre nuit:text-slate-400 nuit:hover:bg-white/10 nuit:hover:text-white"
+                            g.cle === choisi ? "bg-marque-clair font-semibold text-encre nuit:bg-white/15 nuit:text-white soleil:bg-soleil/35" : "text-slate-600 hover:bg-slate-200/70 hover:text-encre nuit:text-slate-400 nuit:hover:bg-white/10 nuit:hover:text-white"
                           }`}
                         >
                           <span className="min-w-0 flex-1">{nomSous(g.cle)}</span>

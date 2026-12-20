@@ -99,10 +99,10 @@ Code : `lib/zones.ts` (pur : `communeDe`, `quartiersDe`, `zoneCitee`, `communesL
 
 Côté client, le site reprend la **présentation** d'une boutique sur Wolt — jamais sa marque : le nom, le logo et les textes restent ceux de Tourist Order.
 
-- **Fond clair**, texte et boutons en encre, police Geist. Pas d'emoji : des icônes au trait (`lucide-react`). Un fond sombre (« nuit ») ou ivoire reste à un interrupteur (`lib/fond.ts`) ; tout texte posé sur le fond porte donc sa variante `nuit:` (`tests/navigateur/contrastes.mjs` vérifie que rien n'est illisible).
-- **Accueil** : une bannière (mosaïque de photos libres de droits, le sigle, le nom, le titre), une bande d'informations (horaires, prochaine livraison, frais, paiement, villes livrées), puis les rayons et une rangée d'articles par rayon. En tête du catalogue, la rangée « Packs tout prêts » (s'il y en a) : une carte par pack — quatre de ses articles en image, le « + » qui met tout au panier, son montant, son nom — et sa fiche, qui liste ce qu'il y a dedans.
-- **Carte d'article** : blanche, une zone d'image en haut, le « + » encre dans le coin haut gauche (dans toutes les langues, hébreu compris), puis le prix en bleu, le nom, le format. Une promotion a son étiquette jaune et l'ancien prix barré.
-- **Un peu de couleur** : une teinte douce par rayon (la pastille de son icône, le bandeau en tête de sa page) et le jaune du logo sur quelques repères. Jamais un texte, un titre ni un bouton.
+- **Fond crème, jaune du logo sur ce qu'on touche** (« soleil », depuis le 20 décembre 2026) : le « + » d'une carte, le panier, « Commander » et tout bouton sont jaunes, écrits à l'encre ; ce qui est choisi (un créneau coché, le rayon ouvert) reste encre. Police Geist. Pas d'emoji : des icônes au trait (`lucide-react`). Le gris clair d'avant (« clair »), un fond sombre (« nuit ») ou ivoire restent à un interrupteur (`lib/fond.ts`) : les couleurs passent par les variables `action` / `compteur` et la variante `soleil:` de `app/globals.css`, et l'espace gérant ne change pas ; tout texte posé sur le fond porte donc sa variante `nuit:` (`tests/navigateur/contrastes.mjs` vérifie que rien n'est illisible).
+- **Accueil** : une bannière jaune (les photos libres de droits à découvert en haut, fondues dans le jaune ; le sigle, le nom, le titre à l'encre), une bande d'informations (horaires, prochaine livraison, frais, paiement, villes livrées), puis les rayons et une rangée d'articles par rayon. En tête du catalogue, la rangée « Packs tout prêts » (s'il y en a) : une carte par pack — quatre de ses articles en image, le « + » qui met tout au panier, son montant, son nom — et sa fiche, qui liste ce qu'il y a dedans.
+- **Carte d'article** : blanche, une zone d'image en haut, le « + » jaune dans le coin haut gauche (dans toutes les langues, hébreu compris), puis le prix à l'encre, le nom, le format. Une promotion a son étiquette jaune et l'ancien prix barré.
+- **De la couleur** : une teinte douce par rayon (sa tuile sur l'accueil, la pastille de son icône, le bandeau en tête de sa page) et le jaune du logo en pastilles pleines sur les repères. Jamais un texte ni un titre.
 - **De l'air** : une seule rangée par sous-rayon, six articles par rangée sur l'accueil ; sur ordinateur une rangée tombe juste (jamais une carte coupée au bord) et une flèche mène à la suite.
 - **Du mouvement** : voir « Ce que fait le site ». Tout est dans `app/globals.css` ; `tests/navigateur/mouvement.mjs` le vérifie.
 
@@ -120,7 +120,7 @@ Où on en est le 29 novembre : les **678 articles en vente montrent tous la phot
 
 ### Logo
 
-Le sigle est un **T** et un **O plein, couleur soleil**, dans une tuile encre : les initiales de Tourist Order, le O en soleil. Le jaune (`#f2b632`) est celui du logo : sur le site il reste rare (quelques repères, le compteur du panier, la barre de chargement). Un seul tracé (`lib/sigle.ts`) dessine le logo du site (`components/Sigle.tsx`), l'icône de l'onglet, l'icône de téléphone et la carte d'aperçu de lien.
+Le sigle est un **T** et un **O plein, couleur soleil**, dans une tuile encre : les initiales de Tourist Order, le O en soleil. Le jaune (`#f2b632`) est celui du logo : depuis le 20 décembre 2026 c'est aussi la couleur de ce qu'on touche pour commander, et de la bannière de l'accueil. Un seul tracé (`lib/sigle.ts`) dessine le logo du site (`components/Sigle.tsx`), l'icône de l'onglet, l'icône de téléphone et la carte d'aperçu de lien.
 
 Les fichiers à réutiliser ailleurs (WhatsApp, Instagram, autocollants, cartes) sont dans `public/logo/`, donc aussi téléchargeables depuis le site (`https://www.touristorder.com/logo/<fichier>`) :
 

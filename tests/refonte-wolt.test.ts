@@ -14,9 +14,11 @@ import es from "@/lib/i18n/es";
 const lire = (fichier: string) => readFileSync(fichier, "utf8");
 
 describe("la boutique à la manière de Wolt", () => {
-  it("le fond est clair, comme sur le site de Wolt ; le fond sombre reste à un interrupteur", () => {
-    expect(FOND_DE_LA_BOUTIQUE).toBe("clair");
-    expect(lire("lib/fond.ts")).toMatch(/"nuit" \| "ivoire" \| "clair"/);
+  it("la présentation de Wolt reste, sur un fond clair : « soleil » depuis le 20 décembre ; les autres fonds restent à un interrupteur", () => {
+    // Le 16 novembre : « clair », le gris presque blanc de Wolt. Le 20 décembre, le gérant a choisi « soleil »
+    // (crème, et le jaune du logo sur ce qu'on touche) : les cartes, la bannière et la colonne ne changent pas de forme.
+    expect(FOND_DE_LA_BOUTIQUE).toBe("soleil");
+    expect(lire("lib/fond.ts")).toMatch(/"nuit" \| "ivoire" \| "clair" \| "soleil"/);
   });
 
   it("toutes les cartes d'articles ont la même forme : zone d'image, « + » dans le coin haut gauche, prix puis nom", () => {
@@ -39,10 +41,10 @@ describe("la boutique à la manière de Wolt", () => {
     expect(lire("app/globals.css")).toMatch(/--shadow-tuile: 0 1px 2px/);
   });
 
-  it("le prix est en bleu ; l'étiquette jaune est réservée à une promotion, l'ancien prix barré à côté", () => {
+  it("le prix est sans fond (bleu, à l'encre sous « soleil ») ; l'étiquette jaune est réservée à une promotion, l'ancien prix barré à côté", () => {
     const prix = lire("components/Prix.tsx");
     expect(prix).toContain('etiquette && prixBarre ? `bg-soleil text-encre');
-    expect(prix).toContain('etiquette ? "text-marque"');
+    expect(prix).toContain('etiquette ? "text-marque soleil:text-encre"');
     expect(prix).not.toContain("bg-soleil/25");
   });
 

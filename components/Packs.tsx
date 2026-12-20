@@ -168,7 +168,7 @@ function CartePack({ pack, rang }: { pack: PackPublic; rang: number }) {
               setAjoute(true);
               window.setTimeout(() => setAjoute(false), 1800);
             }}
-            className="flex h-9 min-w-9 items-center justify-center rounded-br-xl bg-encre px-2 text-white transition duration-150 hover:bg-encre/90 active:scale-90"
+            className="flex h-9 min-w-9 items-center justify-center rounded-br-xl bg-action px-2 text-sur-action transition duration-150 hover:bg-action-fonce active:scale-90"
             aria-label={remplir(t.produit.ajouterAuPanier, { nom: pack.nom })}
           >
             {ajoute ? <Check key="fait" className="saute h-4 w-4" strokeWidth={2.4} aria-hidden="true" /> : <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />}

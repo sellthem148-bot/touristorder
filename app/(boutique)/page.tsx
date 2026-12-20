@@ -55,7 +55,7 @@ const donneesStructurees = (langue: Langue, description: string) => JSON.stringi
 type Fait = { icone: LucideIcon; titre: string; valeur: string; precision?: string; enDirect?: boolean };
 
 // La pastille au jaune du logo (les repères de la livraison) : un fond très clair, un trait brun doré.
-const PASTILLE_SOLEIL = "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-soleil/20 text-amber-900";
+const PASTILLE_SOLEIL = "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-soleil/20 text-amber-900 soleil:bg-soleil soleil:text-encre";
 
 /** Un point vert qui bat doucement : les commandes sont ouvertes, voici la prochaine livraison. Décoratif. */
 function PointOuvert() {
@@ -150,19 +150,22 @@ export default async function Accueil() {
       {/* La bannière de la boutique, comme sur la page d'une boutique de Wolt (demande du gérant, 16 novembre 2026 :
           « fais-moi le même site que Wolt ») : une image de produits frais, le sigle et le nom, puis le titre.
           D'un bord à l'autre de l'écran jusqu'à la largeur de la page ; au-delà, une carte aux coins arrondis.
-          Le fond encre est sous l'image : le texte blanc se lit même avant qu'elle n'arrive. */}
+          Le fond encre est sous l'image : le texte blanc se lit même avant qu'elle n'arrive.
+          Sous le fond « soleil » (20 décembre 2026) : la bannière est JAUNE, écrite à l'encre ; les photos se
+          voient à découvert dans une bande en haut, puis se fondent dans le jaune, plein dès la première ligne
+          de texte (le dégradé se compte depuis le HAUT, en longueurs : il tombe juste à toutes les largeurs). */}
       <div>
-        <section data-banniere className="relative -mx-4 -mt-5 overflow-hidden bg-encre text-white sm:-mt-8 xl:mx-0 xl:mt-0 xl:rounded-t-3xl">
+        <section data-banniere className="relative -mx-4 -mt-5 overflow-hidden bg-encre text-white soleil:bg-soleil-clair soleil:text-encre sm:-mt-8 xl:mx-0 xl:mt-0 xl:rounded-t-3xl">
           {/* eslint-disable-next-line @next/next/no-img-element -- une image du site, déjà à la bonne taille */}
-          <img src="/accueil/banniere.jpg" alt="" width={1800} height={600} className="absolute inset-0 h-full w-full object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-encre from-5% via-encre/80 via-45% to-encre/30" />
-          <div className="relative flex min-h-[17.5rem] flex-col justify-end gap-2.5 px-4 pb-5 pt-12 sm:min-h-[21rem] sm:gap-3.5 sm:px-8 sm:pb-8">
+          <img src="/accueil/banniere.jpg" alt="" width={1800} height={600} className="absolute inset-0 h-full w-full object-cover soleil:object-top" />
+          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-encre from-5% via-encre/80 via-45% to-encre/30 soleil:bg-[linear-gradient(to_bottom,transparent_3.75rem,var(--color-soleil-clair)_8rem)] soleil:sm:bg-[linear-gradient(to_bottom,transparent_5.5rem,var(--color-soleil-clair)_11rem)]" />
+          <div className="relative flex min-h-[17.5rem] flex-col justify-end gap-2.5 px-4 pb-5 pt-12 soleil:pt-32 sm:min-h-[21rem] sm:gap-3.5 sm:px-8 sm:pb-8 soleil:sm:pt-44">
             {/* Le haut de page arrive ligne après ligne (`apparait`, dans l'ordre de `--i`). */}
             <p className="apparait flex items-center gap-3">
               <span className="shrink-0 overflow-hidden rounded-[14px] shadow-lg ring-1 ring-white/25"><Sigle taille={52} clair /></span>
               <span className="min-w-0">
                 <span className="block text-lg font-bold leading-tight sm:text-xl">{NOM_DU_SITE}</span>
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-white/75 sm:text-xs">{a.surtitre}</span>
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-white/75 soleil:text-encre/75 sm:text-xs">{a.surtitre}</span>
               </span>
             </p>
             {/* Le titre arrive mot à mot (chaque mot est un bloc qui monte ; le texte lu reste le même). */}
@@ -173,7 +176,7 @@ export default async function Accueil() {
                 </Fragment>
               ))}
             </h1>
-            {messageAccueil && <p className="apparait max-w-2xl text-pretty text-[15px] text-white/85 sm:text-lg" style={rangDansLaCascade(6)}>{messageAccueil}</p>}
+            {messageAccueil && <p className="apparait max-w-2xl text-pretty text-[15px] text-white/85 soleil:text-encre/85 sm:text-lg" style={rangDansLaCascade(6)}>{messageAccueil}</p>}
           </div>
         </section>
 
@@ -181,7 +184,7 @@ export default async function Accueil() {
         <ul data-infos className="clair -mx-4 grid grid-cols-2 gap-x-4 gap-y-3 border-b border-slate-200 bg-white px-4 py-3.5 text-sm sm:flex sm:flex-wrap sm:items-center sm:gap-x-7 sm:px-8 xl:mx-0 xl:rounded-b-3xl xl:border-b-0 xl:shadow-(--shadow-tuile)">
           {faits.map((f, i) => (
             <li key={f.titre} className="apparait flex min-w-0 items-center gap-2.5" style={rangDansLaCascade(i + 7)}>
-              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-soleil/20 text-amber-900">
+              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-soleil/20 text-amber-900 soleil:bg-soleil soleil:text-encre">
                 <f.icone className="h-[18px] w-[18px]" strokeWidth={1.7} aria-hidden="true" />
                 {f.enDirect && <PointOuvert />}
               </span>
@@ -193,7 +196,7 @@ export default async function Accueil() {
           ))}
           {villes.length > 0 && (
             <li className="apparait col-span-2 sm:ms-auto" style={rangDansLaCascade(faits.length + 7)}>
-              <a href="#livraison" className="inline-flex items-center gap-1.5 rounded-full bg-marque-clair px-3.5 py-1.5 text-[13px] font-semibold text-marque-fonce transition hover:bg-marque/15">
+              <a href="#livraison" className="inline-flex items-center gap-1.5 rounded-full bg-marque-clair px-3.5 py-1.5 text-[13px] font-semibold text-marque-fonce transition hover:bg-marque/15 soleil:bg-soleil/30 soleil:text-amber-950 soleil:hover:bg-soleil/50">
                 <MapPin className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
                 {compter(langue, villes.length, a.villesLivrees)}
               </a>
@@ -221,18 +224,19 @@ export default async function Accueil() {
               <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-1 lg:gap-0.5">
                 {rayons.map(({ categorie, total }, i) => (
                   <li key={categorie.id} className="apparait" style={{ animationDelay: `${420 + i * 45}ms` }}>
-                    {/* La tuile se soulève au survol et s'enfonce sous le doigt ; son icône suit. Sur grand écran : une ligne de la colonne. */}
+                    {/* La tuile se soulève au survol et s'enfonce sous le doigt ; son icône suit. Sur grand écran : une ligne de la colonne.
+                        Sous le fond « soleil », la tuile est PLEINE, à la couleur douce de son rayon, et la pastille de l'icône blanche. */}
                     <Link
                       href={lien(`/categorie/${categorie.slug}`)}
-                      className="group flex h-full flex-col items-center gap-2 rounded-2xl bg-white px-2 py-3.5 text-center shadow-(--shadow-tuile) transition duration-200 hover:-translate-y-0.5 hover:shadow-(--shadow-tuile-survol) active:scale-[0.96] sm:py-4 lg:flex-row lg:gap-2.5 lg:rounded-xl lg:bg-transparent lg:px-2.5 lg:py-1.5 lg:text-start lg:shadow-none lg:hover:translate-y-0 lg:hover:bg-slate-200/70 lg:hover:shadow-none"
+                      className={`group flex h-full flex-col items-center gap-2 rounded-2xl bg-white px-2 py-3.5 text-center shadow-(--shadow-tuile) transition duration-200 hover:-translate-y-0.5 hover:shadow-(--shadow-tuile-survol) active:scale-[0.96] sm:py-4 lg:flex-row lg:gap-2.5 lg:rounded-xl lg:bg-transparent lg:px-2.5 lg:py-1.5 lg:text-start lg:shadow-none lg:hover:translate-y-0 lg:hover:bg-slate-200/70 lg:hover:shadow-none ${couleurDuRayon(categorie.slug).tuile}`}
                     >
                       {/* L'icône, dans une pastille ronde à la couleur du rayon, rebondit juste après l'arrivée de sa tuile. */}
-                      <span className={`saute flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition duration-200 group-hover:scale-110 lg:h-9 lg:w-9 ${couleurDuRayon(categorie.slug).pastille} ${couleurDuRayon(categorie.slug).survol}`} style={{ animationDelay: `${640 + i * 45}ms` }}>
+                      <span className={`saute flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition duration-200 group-hover:scale-110 lg:h-9 lg:w-9 ${couleurDuRayon(categorie.slug).pastille} ${couleurDuRayon(categorie.slug).survol} ${couleurDuRayon(categorie.slug).rond}`} style={{ animationDelay: `${640 + i * 45}ms` }}>
                         <IconeRayon slug={categorie.slug} className="h-[22px] w-[22px] lg:h-[18px] lg:w-[18px]" />
                       </span>
                       <span className="min-w-0 lg:flex lg:flex-1 lg:items-baseline lg:gap-2">
                         <span className="block text-[13px] font-semibold leading-tight sm:text-sm lg:min-w-0 lg:flex-1 lg:truncate">{nomDuRayon(categorie, t)}</span>
-                        <span className="mt-0.5 block text-[11px] text-slate-500 sm:text-xs lg:hidden">{compter(langue, total, t.commun.articles)}</span>
+                        <span className="mt-0.5 block text-[11px] text-slate-500 soleil:text-slate-600 sm:text-xs lg:hidden">{compter(langue, total, t.commun.articles)}</span>
                         <span aria-hidden="true" className="hidden text-xs tabular-nums text-slate-500 lg:inline">{total}</span>
                       </span>
                     </Link>
@@ -248,7 +252,7 @@ export default async function Accueil() {
                   <section id="packs" aria-labelledby="titre-packs" className="scroll-mt-24 space-y-3.5">
                     <div>
                       <h2 id="titre-packs" className="flex items-center gap-2.5 text-xl font-bold nuit:text-white sm:text-2xl">
-                        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-soleil/25 text-amber-900 nuit:bg-soleil nuit:text-encre"><ShoppingBasket className="h-[17px] w-[17px]" strokeWidth={1.8} /></span>
+                        <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-soleil/25 text-amber-900 nuit:bg-soleil nuit:text-encre soleil:bg-soleil soleil:text-encre"><ShoppingBasket className="h-[17px] w-[17px]" strokeWidth={1.8} /></span>
                         {t.packs.titre}
                       </h2>
                       <p className="mt-1 text-sm text-slate-600 nuit:text-slate-300">{t.packs.sousTitre}</p>
@@ -263,7 +267,7 @@ export default async function Accueil() {
                 <Apparition>
                   <section aria-labelledby="titre-populaires" className="space-y-3.5">
                     <h2 id="titre-populaires" className="flex items-center gap-2.5 text-xl font-bold nuit:text-white sm:text-2xl">
-                      <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-soleil/25 text-amber-900 nuit:bg-soleil nuit:text-encre"><Star className="h-[17px] w-[17px]" strokeWidth={1.8} /></span>
+                      <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-soleil/25 text-amber-900 nuit:bg-soleil nuit:text-encre soleil:bg-soleil soleil:text-encre"><Star className="h-[17px] w-[17px]" strokeWidth={1.8} /></span>
                       {a.plusDemandes}
                     </h2>
                     <RailProduits produits={populaires} sansBadge etroite />
@@ -316,7 +320,7 @@ export default async function Accueil() {
                   <li key={e.titre} className="bg-white p-5">
                     {/* Le contenu de chaque étape arrive à son tour (la case reste en place : pas de trou gris). */}
                     <div className="apparait space-y-2" style={rangDansLaCascade(i * 3)}>
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-soleil/25 text-[13px] font-bold tabular-nums text-amber-900">{i + 1}</span>
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-soleil/25 text-[13px] font-bold tabular-nums text-amber-900 soleil:bg-soleil soleil:text-encre">{i + 1}</span>
                       <span className="block font-semibold">{e.titre}</span>
                       <span className="block text-sm text-slate-600">{e.texte}</span>
                     </div>

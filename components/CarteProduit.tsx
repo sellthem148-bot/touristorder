@@ -31,7 +31,8 @@ function articleSansOptions(p: ProduitPublic) {
 
 /**
  * Le bouton d'ajout : « + », ou la quantité déjà au panier.
- * - `surPhoto` : posé dans le coin de la photo, comme sur Wolt, aux couleurs du site (encre, « + » blanc) ;
+ * - `surPhoto` : posé dans le coin de la photo, comme sur Wolt, à la couleur de ce qu'on touche (`action` :
+ *   le jaune du logo et un « + » encre sous le fond « soleil », encre et blanc sinon) ;
  * - sinon (article sans photo) : en bas à droite de la ligne.
  */
 function BoutonRapide({ produit, ouvrir, surPhoto = false }: { produit: ProduitPublic; ouvrir: () => void; surPhoto?: boolean }) {
@@ -45,11 +46,11 @@ function BoutonRapide({ produit, ouvrir, surPhoto = false }: { produit: ProduitP
     return (
       // Le « − 1 + » se déplie depuis le « + » qu'il remplace : vers la droite sur une photo (le bouton y est
       // à gauche dans toutes les langues), sinon depuis le côté fin de la tuile.
-      <div className={`deploie flex items-center bg-encre text-white ${surPhoto ? `[--cache-droite:58%] ${COIN}` : "rounded-xl ltr:[--cache-gauche:58%] rtl:[--cache-droite:58%]"}`}>
+      <div className={`deploie flex items-center bg-action text-sur-action ${surPhoto ? `[--cache-droite:58%] ${COIN}` : "rounded-xl ltr:[--cache-gauche:58%] rtl:[--cache-droite:58%]"}`}>
         <button
           type="button"
           onClick={() => panier.changerQuantite(produit.id, quantite - 1)}
-          className={`flex h-9 items-center justify-center transition-colors hover:bg-white/10 active:bg-white/25 ${surPhoto ? `w-8 ${COIN}` : "w-9 rounded-xl"}`}
+          className={`flex h-9 items-center justify-center transition-colors hover:bg-sur-action/10 active:bg-sur-action/25 ${surPhoto ? `w-8 ${COIN}` : "w-9 rounded-xl"}`}
           aria-label={remplir(t.produit.retirerUn, { nom: produit.nom })}
         >
           <Minus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
@@ -65,7 +66,7 @@ function BoutonRapide({ produit, ouvrir, surPhoto = false }: { produit: ProduitP
             panier.ajouter(articleSansOptions(produit));
             envolVersLePanier(e.currentTarget.getBoundingClientRect(), produit.photoUrl);
           }}
-          className={`flex h-9 items-center justify-center transition-colors hover:bg-white/10 active:bg-white/25 ${surPhoto ? `w-8 ${COIN}` : "w-9 rounded-xl"}`}
+          className={`flex h-9 items-center justify-center transition-colors hover:bg-sur-action/10 active:bg-sur-action/25 ${surPhoto ? `w-8 ${COIN}` : "w-9 rounded-xl"}`}
           aria-label={remplir(t.produit.ajouterUn, { nom: produit.nom })}
         >
           <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
@@ -86,9 +87,9 @@ function BoutonRapide({ produit, ouvrir, surPhoto = false }: { produit: ProduitP
       }}
       className={
         surPhoto
-          ? `flex h-9 min-w-9 items-center justify-center bg-encre px-2 text-sm font-bold tabular-nums text-white transition duration-150 hover:bg-encre/90 active:scale-90 ${COIN}`
+          ? `flex h-9 min-w-9 items-center justify-center bg-action px-2 text-sm font-bold tabular-nums text-sur-action transition duration-150 hover:bg-action-fonce active:scale-90 ${COIN}`
           : // Sans photo aussi, le « + » est plein, aux couleurs du site : on le voit, on a envie d'appuyer.
-            "flex h-9 min-w-9 items-center justify-center rounded-xl bg-encre px-2 text-sm font-bold tabular-nums text-white transition duration-150 hover:bg-encre/90 active:scale-90"
+            "flex h-9 min-w-9 items-center justify-center rounded-xl bg-action px-2 text-sm font-bold tabular-nums text-sur-action transition duration-150 hover:bg-action-fonce active:scale-90"
       }
       aria-label={remplir(avecOptions ? t.produit.choisirOptions : t.produit.ajouterAuPanier, { nom: produit.nom })}
     >
